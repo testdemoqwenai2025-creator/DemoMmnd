@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="version" content="2026-12-03-v1-rl">
+<title>Reinforcement Learning · Mmnd</title>
+<meta name="description" content="Reinforcement learning: where machine learning meets control theory, neuroscience and optimization. The agent-environment loop, Bellman's equation, the model-based vs model-free divide, Q-learning, deep RL, and the modern AI market. A synthesis of the Brunton/Kutz RL lecture.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+/* === Design system: extends the Observatory parchment palette with an RL-specific accent === */
+:root{--bg:#faf7f2;--fg:#1a1a1a;--primary:#c2410c;--muted:#736a5e;--card:#fefcf8;--border:#e5e0d8;--secondary:#f0ebe3;--accent-bg:rgba(194,65,12,0.08);--glass:rgba(250,247,242,0.85);
+/* RL accent: a deep teal that reads as "control / signal" against the warm parchment */
+--rl:#0f766e;--rl-bg:rgba(15,118,110,0.08);--rl-border:rgba(15,118,110,0.25);--rl-2:#b45309}
+.dark{--bg:#16140f;--fg:#f5f0ea;--primary:#ea580c;--muted:#a8a098;--card:#1f1c16;--border:#2a261e;--secondary:#252118;--accent-bg:rgba(234,88,12,0.12);--glass:rgba(22,20,15,0.85);
+--rl:#2dd4bf;--rl-bg:rgba(45,212,191,0.10);--rl-border:rgba(45,212,191,0.30);--rl-2:#fbbf24}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--fg);line-height:1.7;background-image:radial-gradient(rgba(115,106,94,0.04) 1px,transparent 1px);background-size:24px 24px;background-attachment:fixed;transition:background-color .2s,color .2s}
+header{position:sticky;top:0;z-index:100;background:var(--glass);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+nav{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;height:4rem}
+.logo{display:flex;align-items:center;gap:.625rem;text-decoration:none;color:var(--fg)}
+.logo-icon{width:2.25rem;height:2.25rem;border-radius:50%;background:var(--accent-bg);color:var(--primary);display:flex;align-items:center;justify-content:center;border:1px solid rgba(194,65,12,.3);font-size:1.25rem}
+.logo-text{font-family:Georgia,serif;font-size:1.125rem;font-weight:600}
+.logo-sub{font-size:.6875rem;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);margin-left:.25rem}
+.nav-links{display:flex;gap:.25rem;flex-wrap:wrap}
+.nav-links a{padding:.5rem .75rem;text-decoration:none;color:var(--muted);font-size:.8125rem;font-weight:500;border-radius:.375rem;transition:color .15s}
+.nav-links a:hover,.nav-links a.active{color:var(--primary)}
+.theme-toggle{width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--primary);cursor:pointer;font-size:1.125rem;display:flex;align-items:center;justify-content:center}
+main{max-width:880px;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+
+/* === Hero === */
+.hero{margin-bottom:3rem}
+.crumbs{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.15em;margin-bottom:.75rem}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--primary)}
+.pill{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .8rem;border-radius:1rem;border:1px solid var(--rl-border);background:var(--rl-bg);color:var(--rl);font-size:.75rem;font-weight:600;letter-spacing:.05em;margin-bottom:.85rem}
+.pill .dot{width:.4rem;height:.4rem;border-radius:50%;background:var(--rl);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+.hero h1{font-family:Georgia,serif;font-size:clamp(2.25rem,7vw,4rem);font-weight:600;line-height:1.05;letter-spacing:-.02em;margin-bottom:1rem}
+.hero h1 .accent{color:var(--rl);font-style:italic}
+.hero .subtitle{font-family:Georgia,serif;font-size:clamp(1.125rem,3vw,1.4rem);color:var(--muted);margin-bottom:1.5rem;font-style:italic;line-height:1.4}
+.lead{font-size:1.0625rem;color:var(--fg);line-height:1.75;margin-bottom:1rem}
+.lead a{color:var(--primary);text-decoration:none}
+.lead a:hover{text-decoration:underline}
+.lead strong{color:var(--fg);font-weight:600}
+
+/* === The agent-environment loop diagram (canvas hero animation) === */
+.loop-frame{margin:2.5rem 0;padding:0;background:var(--card);border:1px solid var(--border);border-radius:.75rem;overflow:hidden}
+.loop-canvas{display:block;width:100%;height:340px;background:linear-gradient(135deg,var(--secondary),var(--card))}
+.loop-caption{padding:1rem 1.5rem;font-size:.8125rem;color:var(--muted);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+.loop-caption strong{color:var(--rl);font-family:Georgia,serif}
+.loop-readout{font-family:'SF Mono',Consolas,monospace;font-size:.75rem;color:var(--muted)}
+.loop-readout span{color:var(--rl)}
+
+/* === Section scaffolding === */
+.sec{margin:4rem 0;scroll-margin-top:5rem}
+.sec-label{font-size:.6875rem;text-transform:uppercase;letter-spacing:.18em;color:var(--rl);font-weight:700;margin-bottom:.5rem}
+.sec h2{font-family:Georgia,serif;font-size:clamp(1.75rem,5vw,2.5rem);font-weight:600;line-height:1.1;letter-spacing:-.02em;margin-bottom:1.25rem}
+.sec h2 .accent{color:var(--rl);font-style:italic}
+.sec p{font-size:1.0625rem;color:var(--fg);line-height:1.75;margin-bottom:1rem}
+.sec p:last-child{margin-bottom:0}
+.sec strong{color:var(--fg);font-weight:600}
+.sec em{font-style:italic}
+.sec a{color:var(--primary);text-decoration:none;border-bottom:1px solid rgba(194,65,12,.3);transition:border-color .15s}
+.sec a:hover{border-color:var(--primary)}
+.formula{font-family:Georgia,serif;font-size:1.0625rem;text-align:center;margin:1.5rem 0;padding:1.25rem 1.5rem;background:var(--secondary);border-radius:.5rem;border-left:3px solid var(--rl);color:var(--fg);line-height:1.6;overflow-x:auto}
+.formula .katex{color:var(--fg)}
+.formula .cap{display:block;font-size:.75rem;color:var(--muted);margin-top:.5rem;font-family:-apple-system,sans-serif;font-style:italic}
+.pullquote{margin:2rem 0;padding:1.5rem 1.75rem;background:var(--rl-bg);border-left:3px solid var(--rl);border-radius:0 .5rem .5rem 0;font-family:Georgia,serif;font-size:1.1875rem;font-style:italic;color:var(--fg);line-height:1.5}
+.pullquote cite{display:block;font-size:.8125rem;color:var(--muted);font-style:normal;margin-top:.75rem;font-family:-apple-system,sans-serif}
+
+/* === Insight cards grid (the 15 highlights) === */
+.insights-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:1rem;margin:1.5rem 0 1rem}
+.insight{background:var(--card);border:1px solid var(--border);border-radius:.625rem;padding:1.25rem 1.25rem 1.25rem 1.5rem;position:relative;transition:transform .15s,box-shadow .15s,border-color .15s;cursor:default}
+.insight:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.06);border-color:var(--rl-border)}
+.insight .num{position:absolute;top:1rem;left:.5rem;font-family:Georgia,serif;font-size:1.5rem;font-weight:700;color:var(--rl);opacity:.45;line-height:1}
+.insight h3{font-family:Georgia,serif;font-size:1.0625rem;font-weight:600;margin-bottom:.4rem;padding-left:1.5rem;line-height:1.3}
+.insight p{font-size:.9375rem;line-height:1.6;color:var(--muted);margin:0}
+.insight p strong{color:var(--fg)}
+.insight .tag{display:inline-block;margin-top:.5rem;font-size:.6875rem;text-transform:uppercase;letter-spacing:.1em;color:var(--rl);font-weight:600}
+
+/* === Code blocks === */
+.code-block{margin:1.5rem 0;border:1px solid var(--border);border-radius:.5rem;overflow:hidden;background:var(--card)}
+.code-head{padding:.6rem 1rem;background:var(--secondary);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.code-head .ctitle{font-family:Georgia,serif;font-size:.875rem;font-weight:600;color:var(--fg)}
+.code-head .cmeta{font-size:.6875rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.code-head .cmeta .kind{color:var(--rl);font-weight:700}
+.code-block pre{padding:1rem 1.25rem;overflow-x:auto;font-family:'SF Mono',Consolas,'Liberation Mono',monospace;font-size:.8125rem;line-height:1.6;color:var(--fg);background:var(--card)}
+.code-block pre .com{color:var(--muted);font-style:italic}
+.code-block pre .kw{color:var(--rl);font-weight:600}
+.code-block pre .str{color:var(--rl-2)}
+.code-block pre .fn{color:var(--primary)}
+.code-block .annot{padding:.75rem 1.25rem;background:var(--rl-bg);border-top:1px solid var(--rl-border);font-size:.8125rem;color:var(--muted);line-height:1.5}
+.code-block .annot strong{color:var(--rl)}
+
+/* === RL taxonomy tree (interactive) === */
+.taxonomy{margin:1.5rem 0;padding:1.5rem;background:var(--card);border:1px solid var(--border);border-radius:.75rem}
+.tax-root{text-align:center;font-family:Georgia,serif;font-size:1rem;font-weight:600;padding:.6rem 1.2rem;background:var(--accent-bg);border:1.5px solid var(--primary);border-radius:2rem;display:inline-block;color:var(--primary)}
+.tax-branches{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1.25rem}
+@media(max-width:640px){.tax-branches{grid-template-columns:1fr}}
+.tax-branch{padding:1rem 1.25rem;border-radius:.5rem;border:1px solid var(--border);background:var(--secondary)}
+.tax-branch.model-based{border-left:3px solid var(--rl)}
+.tax-branch.model-free{border-left:3px solid var(--rl-2)}
+.tax-branch h4{font-family:Georgia,serif;font-size:1rem;font-weight:600;margin-bottom:.25rem}
+.tax-branch .bsub{font-size:.75rem;color:var(--muted);margin-bottom:.6rem}
+.tax-branch ul{list-style:none;padding:0;margin:0}
+.tax-branch li{font-size:.875rem;padding:.2rem 0;color:var(--fg);padding-left:.9rem;position:relative}
+.tax-branch li:before{content:'▸';position:absolute;left:0;color:var(--rl);font-size:.7rem;top:.35rem}
+.tax-branch li .desc{display:block;font-size:.75rem;color:var(--muted);line-height:1.4}
+
+/* === Timeline === */
+.tl{position:relative;margin:2rem 0;padding-left:2rem}
+.tl:before{content:'';position:absolute;left:.45rem;top:.5rem;bottom:.5rem;width:2px;background:linear-gradient(var(--rl),var(--primary));border-radius:1px}
+.tl-item{position:relative;margin-bottom:1.75rem}
+.tl-item:last-child{margin-bottom:0}
+.tl-dot{position:absolute;left:-1.75rem;top:.35rem;width:.9rem;height:.9rem;border-radius:50%;background:var(--bg);border:2px solid var(--rl);transition:transform .2s,background .2s}
+.tl-item:hover .tl-dot{transform:scale(1.25);background:var(--rl)}
+.tl-year{font-family:Georgia,serif;font-size:1.0625rem;font-weight:700;color:var(--rl);margin-bottom:.15rem}
+.tl-title{font-size:1rem;font-weight:600;color:var(--fg);margin-bottom:.2rem}
+.tl-body{font-size:.9375rem;color:var(--muted);line-height:1.6}
+
+/* === Market cards === */
+.market-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem;margin:1.5rem 0}
+.market{padding:1.5rem;background:var(--card);border:1px solid var(--border);border-radius:.625rem;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.market:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.07)}
+.market:before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--rl),var(--primary))}
+.market .micon{font-size:1.75rem;margin-bottom:.5rem}
+.market h3{font-family:Georgia,serif;font-size:1.0625rem;font-weight:600;margin-bottom:.4rem;line-height:1.3}
+.market p{font-size:.875rem;color:var(--muted);line-height:1.55;margin:0}
+.market .mtag{display:inline-block;margin-top:.6rem;font-size:.6875rem;text-transform:uppercase;letter-spacing:.1em;color:var(--rl);font-weight:700}
+
+/* === Deep links === */
+.deep-links{display:flex;flex-direction:column;gap:.75rem;margin:1.5rem 0}
+.deep-link{display:flex;align-items:center;gap:.75rem;padding:1rem 1.25rem;background:var(--card);border:1px solid var(--border);border-radius:.5rem;text-decoration:none;color:var(--fg);transition:border-color .15s,background .15s,transform .15s}
+.deep-link:hover{border-color:var(--rl);background:var(--rl-bg);transform:translateX(4px)}
+.deep-link .icon{font-size:1.25rem;color:var(--rl);width:1.75rem;text-align:center}
+.deep-link .label{flex:1;font-size:.9375rem}
+.deep-link .label strong{display:block;font-weight:600;margin-bottom:.1rem}
+.deep-link .label small{color:var(--muted);font-size:.75rem}
+.deep-link .arrow{color:var(--rl);font-size:1.1rem}
+
+/* === Footer === */
+footer{border-top:1px solid var(--border);background:var(--secondary);padding:2rem 1.5rem}
+.footer-inner{max-width:880px;margin:0 auto;font-size:.8125rem;color:var(--muted);text-align:center}
+.footer-inner a{color:var(--primary);text-decoration:none}
+.footer-inner a:hover{text-decoration:underline}
+@media(max-width:640px){.insights-grid{grid-template-columns:1fr}.market-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<nav>
+<a href="index.html" class="logo"><span class="logo-icon">&#9883;</span><span class="logo-text">Mmnd</span><span class="logo-sub">Observatory</span></a>
+<div class="nav-links">
+<a href="index.html">Home</a>
+<a href="sources.html">Sources</a>
+<a href="playgrounds.html">Playgrounds</a>
+<a href="tags.html">Topics</a>
+<a href="timeline.html">Timeline</a>
+<a href="convergence.html">Convergence</a><a href="reinforcement-learning.html" class="active">RL</a>
+<a href="reinforcement-learning.html" class="active">RL</a>
+<a href="chem-math.html">Chem-Math</a><a href="math-ml.html">Math+ML</a><a href="physics-ml.html">Physics+ML</a><a href="dashboard.html">Dashboard</a><a href="blog.html">Blog</a>
+<a href="demos.html">Demos</a>
+<a href="about.html">About</a>
+</div>
+<button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">&#127763;</button>
+</nav>
+</header>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+<div class="crumbs"><a href="index.html">Observatory</a> &rsaquo; Reinforcement Learning</div>
+<span class="pill"><span class="dot"></span> Stage 5 &middot; the closing of the loop</span>
+<h1>Reinforcement <span class="accent">Learning</span></h1>
+<p class="subtitle">Where machine learning meets control theory, neuroscience and optimization &mdash; the agent that does not predict, but <em>decides</em>.</p>
+<p class="lead">Reinforcement learning (RL) is a hundred-year-old field that sits at the convergence of <strong>neuroscience</strong> (Pavlovian conditioning, dopamine), <strong>behavioral science</strong>, <strong>optimization theory</strong>, <strong>optimal control</strong> (Bellman and the Hamilton-Jacobi-Bellman equation), and modern <strong>deep machine learning</strong>. An agent observes a state, takes an action, receives a reward, and updates its strategy to maximize cumulative future return. <span data-cite="suttonbarto2018">It is, in Sutton &amp; Barto's phrase, "computational neuroscience meeting artificial intelligence."</span> This page synthesizes the lecture by <span data-cite="ddbook2022">Brunton &amp; Kutz</span> into fifteen insights, the algorithmic skeleton, the historical arc, and the market that the deep-RL revolution opened.</p>
+</section>
+
+<!-- ============ AGENT-ENVIRONMENT LOOP (canvas) ============ -->
+<div class="loop-frame">
+<canvas id="loopCanvas" class="loop-canvas" width="880" height="340"></canvas>
+<div class="loop-caption">
+<span><strong>The loop:</strong> agent &rarr; action &rarr; environment &rarr; state + reward &rarr; agent</span>
+<span class="loop-readout">step <span id="loopStep">0</span> &middot; &sum; reward = <span id="loopReward">0.00</span> &middot; &epsilon; = <span id="loopEps">0.30</span></span>
+</div>
+</div>
+
+<script>
+/* === Agent-environment loop animation: a grid-world agent learning to reach a goal.
+   Pure canvas, no deps. Demonstrates state->action->reward->state visibly. === */
+(function(){
+var cv=document.getElementById('loopCanvas'); if(!cv)return;
+var ctx=cv.getContext('2d');
+var W,H,dpr=Math.max(1,window.devicePixelRatio||1);
+function fit(){var r=cv.getBoundingClientRect();cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);W=r.width;H=r.height;}
+fit(); window.addEventListener('resize',fit);
+// grid world
+var cols=8, rows=4, cell;
+function cellSize(){cell=Math.min((W-40)/cols,(H-90)/rows);}
+// goal + obstacle
+var goal={c:cols-1,r:Math.floor(rows/2)};
+var obstacles=[{c:3,r:1},{c:4,r:1},{c:4,r:2},{c:5,r:0}];
+// Q-table: Q[state][action]
+var Q={}, actions=['up','down','left','right'];
+function key(c,r){return c+','+r;}
+function initQ(){for(var c=0;c<cols;c++)for(var r=0;r<rows;r++){Q[key(c,r)]={up:0,down:0,left:0,right:0};}}
+initQ();
+var agent={c:0,r:0};
+var step=0, totalReward=0, eps=0.30, gamma=0.9, alpha=0.2;
+var lastAction=null, lastReward=0, prevState=null;
+function isObstacle(c,r){return obstacles.some(function(o){return o.c===c&&o.r===r;});}
+function valid(c,r){return c>=0&&c<cols&&r>=0&&r<rows&&!isObstacle(c,r);}
+function move(c,r,a){var nc=c,nr=r;if(a==='up')nr--;else if(a==='down')nr++;else if(a==='left')nc--;else if(a==='right')nc++;if(!valid(nc,nr))return{c:c,r:r};return{c:nc,r:nr};}
+function reward(c,r,a){var n=move(c,r,a);if(n.c===goal.c&&n.r===goal.r)return 10;if(isObstacle(n.c,n.r))return-1;return-0.05;}
+function pickAction(c,r){if(Math.random()<eps)return actions[Math.floor(Math.random()*4)];var q=Q[key(c,r)];var best=-1e9,ba=actions[0];for(var i=0;i<4;i++){if(q[actions[i]]>best){best=q[actions[i]];ba=actions[i];}}return ba;}
+function reset(){agent={c:0,r:0};eps=Math.max(0.05,eps*0.995);}
+function tick(){
+  prevState={c:agent.c,r:agent.r};
+  var a=pickAction(agent.c,agent.r);
+  lastAction=a;
+  var r=reward(agent.c,agent.r,a);
+  lastReward=r;
+  var n=move(agent.c,agent.r,a);
+  agent.c=n.c;agent.r=n.r;
+  // Q-learning update
+  var sk=key(prevState.c,prevState.r);
+  var nk=key(agent.c,agent.r);
+  var maxNext=Math.max(Q[nk].up,Q[nk].down,Q[nk].left,Q[nk].right);
+  Q[sk][a]+=alpha*(r+gamma*maxNext-Q[sk][a]);
+  totalReward+=r;
+  step++;
+  if(agent.c===goal.c&&agent.r===goal.r){reset();}
+}
+// color helpers
+function lerpColor(t){var a=[15,118,110],b=[194,65,12];return 'rgb('+Math.round(a[0]+(b[0]-a[0])*t)+','+Math.round(a[1]+(b[1]-a[1])*t)+','+Math.round(a[2]+(b[2]-a[2])*t)+')';}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  cellSize();
+  var offX=(W-cols*cell)/2, offY=30;
+  // grid
+  for(var c=0;c<cols;c++)for(var r=0;r<rows;r++){
+    var x=offX+c*cell, y=offY+r*cell;
+    var k=key(c,r); var q=Q[k];
+    // heat = max Q over actions, normalized
+    var mx=Math.max(q.up,q.down,q.left,q.right);
+    var mn=Math.min(q.up,q.down,q.left,q.right);
+    var t=Math.max(0,Math.min(1,(mx+1)/11));
+    ctx.fillStyle='rgba(15,118,110,'+(0.04+0.18*t)+')';
+    ctx.fillRect(x,y,cell,cell);
+    ctx.strokeStyle=getCss('--border'); ctx.lineWidth=1;
+    ctx.strokeRect(x,y,cell,cell);
+    // Q arrows (best action)
+    var bestA='up',bestV=-1e9;
+    ['up','down','left','right'].forEach(function(a){if(q[a]>bestV){bestV=q[a];bestA=a;}});
+    if(Math.abs(bestV)>0.001){
+      ctx.strokeStyle=lerpColor(t); ctx.lineWidth=1.5;
+      ctx.beginPath();var cx=x+cell/2,cy=y+cell/2,s=cell*0.25;
+      if(bestA==='up'){ctx.moveTo(cx,cy+s);ctx.lineTo(cx,cy-s);ctx.moveTo(cx-3,cy-s+4);ctx.lineTo(cx,cy-s);ctx.lineTo(cx+3,cy-s+4);}
+      else if(bestA==='down'){ctx.moveTo(cx,cy-s);ctx.lineTo(cx,cy+s);ctx.moveTo(cx-3,cy+s-4);ctx.lineTo(cx,cy+s);ctx.lineTo(cx+3,cy+s-4);}
+      else if(bestA==='left'){ctx.moveTo(cx+s,cy);ctx.lineTo(cx-s,cy);ctx.moveTo(cx-s+4,cy-3);ctx.lineTo(cx-s,cy);ctx.lineTo(cx-s+4,cy+3);}
+      else{ctx.moveTo(cx-s,cy);ctx.lineTo(cx+s,cy);ctx.moveTo(cx+s-4,cy-3);ctx.lineTo(cx+s,cy);ctx.lineTo(cx+s-4,cy+3);}
+      ctx.stroke();
+    }
+  }
+  // obstacles
+  ctx.fillStyle=getCss('--muted'); ctx.globalAlpha=.35;
+  obstacles.forEach(function(o){ctx.fillRect(offX+o.c*cell+2,offY+o.r*cell+2,cell-4,cell-4);});
+  ctx.globalAlpha=1;
+  // goal
+  ctx.fillStyle=getCss('--primary');
+  ctx.beginPath();ctx.arc(offX+goal.c*cell+cell/2,offY+goal.r*cell+cell/2,cell*0.3,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold '+(cell*0.3)+'px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('G',offX+goal.c*cell+cell/2,offY+goal.r*cell+cell/2);
+  // agent
+  var ax=offX+agent.c*cell+cell/2, ay=offY+agent.r*cell+cell/2;
+  ctx.fillStyle=getCss('--rl');
+  ctx.beginPath();ctx.arc(ax,ay,cell*0.28,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=getCss('--fg');ctx.lineWidth=1.5;ctx.stroke();
+  // labels
+  ctx.fillStyle=getCss('--muted');ctx.font='10px -apple-system';ctx.textAlign='left';
+  ctx.fillText('AGENT',ax-cell*0.28,ay-cell*0.4);
+  ctx.textAlign='center';
+  ctx.fillText('ENVIRONMENT (grid-world MDP)',W/2,16);
+  // last action label
+  if(lastAction){ctx.fillStyle=getCss('--rl');ctx.font='italic 11px Georgia';ctx.textAlign='right';
+    ctx.fillText('a = '+lastAction+'  →  r = '+(lastReward>0?'+':'')+lastReward.toFixed(2),W-12,H-12);}
+}
+function getCss(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#888';}
+var speed=6, frame=0;
+function loop(){frame++;if(frame%speed===0){tick();}draw();requestAnimationFrame(loop);}
+loop();
+// readout
+setInterval(function(){var s=document.getElementById('loopStep');var r=document.getElementById('loopReward');var e=document.getElementById('loopEps');if(s)s.textContent=step;if(r)r.textContent=totalReward.toFixed(2);if(e)e.textContent=eps.toFixed(2);},200);
+})();
+</script>
+
+<!-- ============ SECTION 1: THE FIFTEEN INSIGHTS ============ -->
+<section class="sec" id="insights">
+<div class="sec-label">The synthesis &middot; fifteen insights</div>
+<h2>Fifteen insights, from <span class="accent">Pavlov to AlphaGo</span></h2>
+<p>These are the load-bearing concepts of the field. Each one is a hinge where RL either inherits from an older discipline (control, neuroscience, optimization) or breaks from it under the pressure of scale. Read them as a single argument: <strong>decision-making under uncertainty is a fixed-point problem, and deep learning is what finally made that fixed point computable.</strong></p>
+
+<div class="insights-grid">
+
+<div class="insight"><span class="num">1</span><h3>Multidisciplinary foundations</h3><p>RL is a <strong>~100-year-old field</strong> at the convergence of neuroscience, behavioral science (Pavlovian conditioning), optimization theory, optimal control (Bellman, Hamilton-Jacobi-Bellman), and modern deep ML. <span class="tag">lineage</span></p></div>
+
+<div class="insight"><span class="num">2</span><h3>ML &times; control theory</h3><p>RL is fundamentally about learning <strong>effective, data-driven control strategies</strong> to interact dynamically with complex environments &mdash; not just prediction, but action. <span class="tag">definition</span></p></div>
+
+<div class="insight"><span class="num">3</span><h3>The agent-environment loop</h3><p>The core framework: an agent observes state <em>s</em>, takes action <em>a</em>, receives reward <em>r</em>, and optimizes immediate and future decisions. The animation above is this loop, learning in real time. <span class="tag">framework</span></p></div>
+
+<div class="insight"><span class="num">4</span><h3>Sparse &amp; delayed rewards</h3><p>Chess, checkers, Go: feedback arrives only on win/loss. <strong>Credit assignment</strong> &mdash; which of 200 moves earned the reward? &mdash; is the central difficulty. <span class="tag">challenge</span></p></div>
+
+<div class="insight"><span class="num">5</span><h3>The policy &pi;(a|s)</h3><p>A policy is the agent's controller: the probability (or deterministic rule) for choosing action <em>a</em> in state <em>s</em>. Everything the agent <em>is</em>, it is in its policy. <span class="tag">core object</span></p></div>
+
+<div class="insight"><span class="num">6</span><h3>The value function V<sup>&pi;</sup></h3><p>Expected cumulative future reward from <em>s</em> under &pi;, with discount &gamma; &mdash; analogous to economic utility, prioritizing near-term return over distant promise. <span class="tag">core object</span></p></div>
+
+<div class="insight"><span class="num">7</span><h3>Curse of dimensionality</h3><p>Tabular RL works for tic-tac-toe. It fails at chess (<strong>10<sup>80</sup>&ndash;10<sup>180+</sup></strong> states) and Go. Combinatorial explosion forbids enumeration. <span class="tag">why deep</span></p></div>
+
+<div class="insight"><span class="num">8</span><h3>Model-based vs model-free</h3><p>The primary structural divide. <strong>Model-based</strong> assumes known MDP transitions or differential equations; <strong>model-free</strong> learns purely from trial and error. <span class="tag">taxonomy</span></p></div>
+
+<div class="insight"><span class="num">9</span><h3>MDPs &amp; dynamic programming</h3><p>For model-based systems, <strong>policy iteration</strong> and <strong>value iteration</strong> refine V and &pi; via Bellman optimality &mdash; the engine of exact RL. <span class="tag">model-based</span></p></div>
+
+<div class="insight"><span class="num">10</span><h3>Continuous control &amp; HJB</h3><p>Non-linear systems &xdot; = f(x,u) rely on the <strong>Hamilton-Jacobi-Bellman</strong> equation, generalizing LQR and Kalman filtering to the non-linear regime. <span class="tag">control</span></p></div>
+
+<div class="insight"><span class="num">11</span><h3>The HJB scalability wall</h3><p>Classical DP for HJB control is stuck at <strong>3&ndash;5 dimensions</strong> (rarely 10&ndash;100). Fluid dynamics at 100,000+ DOF is utterly intractable &mdash; the wall deep RL breaks. <span class="tag">limit</span></p></div>
+
+<div class="insight"><span class="num">12</span><h3>Gradient-free vs gradient-based</h3><p>Model-free splits into <strong>gradient-free</strong> (heuristics, sampling, evolutionary) and <strong>gradient-based</strong> (optimize policy parameters &theta; by steepest descent / Newton). <span class="tag">taxonomy</span></p></div>
+
+<div class="insight"><span class="num">13</span><h3>On-policy vs off-policy</h3><p>On-policy (SARSA, TD, Monte Carlo) learns only while executing its current policy; <strong>off-policy</strong> (Q-learning) learns the optimum from exploratory, sub-optimal, or historical data. <span class="tag">taxonomy</span></p></div>
+
+<div class="insight"><span class="num">14</span><h3>The Q-function Q(s,a)</h3><p>Q-learning evaluates the joint value of action <em>a</em> in state <em>s</em>, <strong>eliminating the need for a transition model</strong> while learning from arbitrary experience or imitation. <span class="tag">core object</span></p></div>
+
+<div class="insight"><span class="num">15</span><h3>The deep RL revolution</h3><p>In a decade, deep nets (DQN, AlphaGo, Atari) replaced tables by <strong>function approximators</strong>, scaling value/Q/policy networks and Deep MPC via autodiff and backprop. <span class="tag">the break</span></p></div>
+
+</div>
+</section>
+
+<!-- ============ SECTION 2: THE MATHEMATICAL SKELETON ============ -->
+<section class="sec" id="math">
+<div class="sec-label">The mathematical skeleton</div>
+<h2>Four objects, <span class="accent">one fixed point</span></h2>
+<p>The whole field rests on four mathematical objects and the relations between them. State them once, and every algorithm &mdash; from 1957 Bellman to 2018 SAC &mdash; is a variation on how to estimate or optimize one of them.</p>
+
+<p>The <strong>policy</strong> defines behavior; the <strong>value function</strong> evaluates states; the <strong>Q-function</strong> evaluates state-action pairs; and the <strong>Bellman equation</strong> is the consistency condition that ties them together as a fixed point. The discount factor &gamma; &isin; [0,1) keeps the return finite and encodes the preference for sooner over later reward &mdash; the same preference an economist models with a discount rate.</p>
+
+<div class="formula">
+$$V^{\pi}(s) = \sum_{a} \pi(a|s) \sum_{s'} P(s'|s,a)\left[\,r(s,a,s') + \gamma\, V^{\pi}(s')\,\right]$$
+<span class="cap">The Bellman expectation equation: V<sup>&pi;</sup> is the fixed point of this self-referential map. (Bellman 1957.)</span>
+</div>
+
+<div class="formula">
+$$Q^{*}(s,a) = \mathbb{E}\!\left[\,r + \gamma \max_{a'} Q^{*}(s',a')\,\right]$$
+<span class="cap">The Q-learning target: the optimal action-value satisfies its own Bellman optimality equation. (Watkins 1989.)</span>
+</div>
+
+<div class="pullquote">
+"A reinforcement learning agent is not told which actions to take, but must discover which actions yield the most reward by trying them. In the most interesting and challenging cases, actions may affect not only the immediate reward but also the next situation &mdash; and through that, all subsequent rewards."
+<cite>&mdash; Sutton &amp; Barto, <em>Reinforcement Learning: An Introduction</em>, ch. 1</cite>
+</div>
+
+<p>Two facts make this hard. First, <strong>credit assignment</strong>: when reward is delayed (you only learn you won at the end of the game), the agent must propagate credit backward across many steps &mdash; this is what the &gamma;-weighted return and temporal-difference errors accomplish. Second, the <strong>exploration-exploitation dilemma</strong>: to learn the value of an action you must try it, but trying a possibly-bad action costs you reward now. Every RL algorithm is, at heart, a stance on this trade-off.</p>
+</section>
+
+<!-- ============ SECTION 3: THE TAXONOMY ============ -->
+<section class="sec" id="taxonomy">
+<div class="sec-label">The taxonomy &middot; one diagram</div>
+<h2>The great divide: <span class="accent">model-based or model-free</span></h2>
+<p>Every RL algorithm lives somewhere on this tree. The first split is whether you have a model of the environment. If yes, you can <em>plan</em> by simulating the future; if no, you must <em>learn</em> by living through it. The second split, for model-free, is whether you need the gradient of the policy or can get by with sampling.</p>
+
+<div class="taxonomy">
+<div style="text-align:center;margin-bottom:1rem"><span class="tax-root">Reinforcement Learning</span></div>
+<div class="tax-branches">
+<div class="tax-branch model-based">
+<h4>Model-based</h4>
+<div class="bsub">known MDP P(s'|s,a) or &xhat; = f(x,u)</div>
+<ul>
+<li><strong>Dynamic programming</strong> <span class="desc">Policy &amp; value iteration on Bellman optimality. Exact, but needs the model and a small state space.</span></li>
+<li><strong>Linear control (LQR / Kalman)</strong> <span class="desc">Closed-form HJB solution for linear-quadratic systems. The workhorse of 20th-century control.</span></li>
+<li><strong>HJB / non-linear MPC</strong> <span class="desc">Hamilton-Jacobi-Bellman PDE for general &xhat;=f(x,u). Capped at 3&ndash;5 dims.</span></li>
+<li><strong>Deep MPC</strong> <span class="desc">Differentiable model + neural net: scale HJB control to 100k+ DOF. <span data-cite="hydrogym2025">HydroGym</span> is here.</span></li>
+</ul>
+</div>
+<div class="tax-branch model-free">
+<h4>Model-free</h4>
+<div class="bsub">no transition model; learn from experience</div>
+<ul>
+<li><strong>Gradient-free</strong> <span class="desc">Heuristics, cross-entropy, evolutionary strategies, CMA-ES. Sample-hungry but derivative-free.</span></li>
+<li><strong>Gradient-based &middot; value</strong> <span class="desc">Q-learning &amp; DQN: learn Q(s,a), act greedily. Off-policy, sample-efficient.</span></li>
+<li><strong>Gradient-based &middot; policy</strong> <span class="desc">REINFORCE, TRPO, <span data-cite="ppo2017">PPO</span>: optimize &theta; of &pi;<sub>&theta;</sub> directly via the score function.</span></li>
+<li><strong>Actor-critic</strong> <span class="desc">A3C, DDPG, <span data-cite="haarnoja2018">SAC</span>: learn both policy (actor) and value (critic). The 2020s default.</span></li>
+</ul>
+</div>
+</div>
+</div>
+
+<p>Notice the diagonal: <strong>Deep MPC</strong> (model-based) and <strong>actor-critic deep RL</strong> (model-free) meet in the middle &mdash; both use a differentiable neural model and stochastic gradient descent. The boundary between "I have a model" and "I'm learning the model" dissolves once everything is a network you can backprop through.</p>
+</section>
+
+<!-- ============ SECTION 4: ALGORITHMIC FORMULATIONS (code) ============ -->
+<section class="sec" id="code">
+<div class="sec-label">Algorithmic formulations &middot; math to code</div>
+<h2>Three update rules that <span class="accent">run the field</span></h2>
+<p>The lecture's mathematical formulations, rendered as the minimal Python that expresses each one. These are not library calls &mdash; they are the equations themselves, in executable form. Each block annotates exactly which term in the math maps to which line.</p>
+
+<div class="code-block">
+<div class="code-head"><span class="ctitle">1. Value evaluation &mdash; model-based MDP</span><span class="cmeta"><span class="kind">on-policy</span> &middot; Bellman expectation</span></div>
+<pre><span class="kw">def</span> <span class="fn">evaluate_state_value</span>(state, policy, gamma, reward, P):
+    <span class="com"># V(s) = &Sigma;_a &pi;(a|s) &Sigma;_s' P(s'|s,a) [r + &gamma; V(s')]   (Bellman expectation)</span>
+    expected_value = <span class="kw">0.0</span>
+    <span class="kw">for</span> a <span class="kw">in</span> policy.actions(state):
+        pi_a = policy.prob(a, state)            <span class="com"># &pi;(a|s)</span>
+        <span class="kw">for</span> s2, p_sa <span class="kw">in</span> P(state, a):        <span class="com"># P(s'|s,a)</span>
+            r = reward(state, a, s2)
+            expected_value += pi_a * p_sa * (r + gamma * V[s2])
+    <span class="kw">return</span> expected_value</pre>
+<div class="annot"><strong>Annotation.</strong> Iterating this map to a fixed point is <em>policy evaluation</em>. Alternating it with a greedy improvement step is <em>policy iteration</em> &mdash; exact RL when you own the model.</div>
+</div>
+
+<div class="code-block">
+<div class="code-head"><span class="ctitle">2. Q-learning step &mdash; model-free, off-policy</span><span class="cmeta"><span class="kind">off-policy</span> &middot; TD(0) control</span></div>
+<pre><span class="kw">def</span> <span class="fn">q_learning_step</span>(Q, s, a, r, s2, alpha, gamma):
+    <span class="com"># Q(s,a) &larr; Q(s,a) + &alpha; [r + &gamma; max_a' Q(s',a') &minus; Q(s,a)]   (Watkins 1989)</span>
+    max_next_q = max(Q[s2].values())          <span class="com"># greedy target on s'</span>
+    td_error = (r + gamma * max_next_q) - Q[s][a]
+    Q[s][a] += alpha * td_error                <span class="com"># temporal-difference update</span></pre>
+<div class="annot"><strong>Annotation.</strong> No transition model needed: the agent's own experience <em>is</em> the sample. Because the target uses <code>max</code> over the next state's actions (not the action actually taken), Q-learning learns the <em>optimal</em> policy even while behaving exploratorily &mdash; the defining property of off-policy.</div>
+</div>
+
+<div class="code-block">
+<div class="code-head"><span class="ctitle">3. Deep Q-Network gradient step</span><span class="cmeta"><span class="kind">gradient-based</span> &middot; autodiff</span></div>
+<pre><span class="kw">def</span> <span class="fn">deep_rl_step</span>(policy_net, optimizer, s, a, target_q):
+    <span class="com"># &theta; &larr; &theta; &minus; &eta; &nabla;_&theta; (Q(s,a;&theta;) &minus; target)<sup>2</sup>   (Mnih et al. 2015)</span>
+    predicted_q = policy_net(s)[a]             <span class="com"># forward pass</span>
+    loss = (target_q - predicted_q) ** <span class="kw">2</span>        <span class="com"># squared TD error</span>
+    optimizer.zero_grad()
+    loss.backward()                            <span class="com"># autodiff through the net</span>
+    optimizer.step()                           <span class="com"># SGD / Adam step on &theta;</span></pre>
+<div class="annot"><strong>Annotation.</strong> Replace the Q-<em>table</em> with a Q-<em>network</em> Q(s,a;&theta;) and the tabular update becomes a gradient step. This single substitution is what crossed the dimensionality wall: the network generalizes across similar states instead of enumerating them.</div>
+</div>
+</section>
+
+<!-- ============ SECTION 5: HISTORICAL ARC ============ -->
+<section class="sec" id="history">
+<div class="sec-label">A century of decisions</div>
+<h2>From <span class="accent">Pavlov to PPO</span></h2>
+<p>The field did not arrive in 2015. It accreted over a century, each layer adding a discipline: behaviorism first, then optimal control, then the Monte-Carlo and TD methods of the 1980s, then the function approximators of the 2010s. The deep-RL "revolution" is the moment the last two layers met a compute budget large enough to matter.</p>
+
+<div class="tl">
+<div class="tl-item"><div class="tl-dot"></div><div class="tl-year">1890s&ndash;1950s</div><div class="tl-title">Behaviorism &amp; optimal control</div><div class="tl-body">Pavlov's conditioned reflex (1890s), Thorndike's law of effect (1898), and Wiener's cybernetics (1948) establish that behavior is shaped by consequence. Bellman invents dynamic programming <span data-cite="bellman1957">(1957)</span>; Howard publishes policy iteration <span data-cite="howard1960">(1960)</span>.</div></div>
+<div class="tl-item"><div class="tl-dot"></div><div class="tl-year">1970s&ndash;1980s</div><div class="tl-title">TD learning &amp; Q-learning</div><div class="tl-body">Sutton's temporal-difference learning <span data-cite="sutton1988">(1988)</span> gives RL its error signal: bootstrapped from the agent's own later estimates. Watkins's Q-learning <span data-cite="watkins1989">(1989)</span> makes it off-policy and model-free. The modern field is born.</div></div>
+<div class="tl-item"><div class="tl-dot"></div><div class="tl-year">1990s</div><div class="tl-title">Bridges &amp; textbooks</div><div class="tl-body">Bertsekas &amp; Tsitsiklis's <em>Neuro-Dynamic Programming</em> <span data-cite="bertsekas1996">(1996)</span> formalizes the link between DP and neural approximation. Tesauro's TD-Gammon (1992) reaches world-class backgammon from self-play.</div></div>
+<div class="tl-item"><div class="tl-dot"></div><div class="tl-year">2013&ndash;2015</div><div class="tl-title">The deep break: DQN</div><div class="tl-body">DeepMind's DQN <span data-cite="mnih2015">(Mnih et al. 2015)</span> plays 49 Atari games from raw pixels at human level, using a CNN as the Q-function. The dimensionality wall falls: pixels are states, the net generalizes.</div></div>
+<div class="tl-item"><div class="tl-dot"></div><div class="tl-year">2016&ndash;2017</div><div class="tl-title">AlphaGo &amp; the actor-critic renaissance</div><div class="tl-body">AlphaGo <span data-cite="silver2016">(Silver et al. 2016)</span> beats Lee Sedol at Go with value + policy networks and MCTS. A3C <span data-cite="silver2017a3c">(2016)</span>, DDPG <span data-cite="lillicrap2016">(2016)</span> and PPO <span data-cite="ppo2017">(2017)</span> make deep RL stable and general-purpose.</div></div>
+<div class="tl-item"><div class="tl-dot"></div><div class="tl-year">2018&ndash;2022</div><div class="tl-title">SAC, RLHF, and the LLM loop</div><div class="tl-body">Soft Actor-Critic <span data-cite="haarnoja2018">(2018)</span> becomes the continuous-control default. RLHF <span data-cite="instructgpt2022,ppo2017">(InstructGPT, 2022)</span> turns RL into the alignment layer of every frontier LLM: the reward model is human preference, the policy is the language model.</div></div>
+<div class="tl-item"><div class="tl-dot"></div><div class="tl-year">2024&ndash;2026</div><div class="tl-title">RL meets physics &amp; proof</div><div class="tl-body">AlphaProof <span data-cite="alphaproof2024">(2024)</span> brings RL-trained search to Olympiad mathematics. HydroGym <span data-cite="hydrogym2025">(2025)</span> controls a fluid in real time via differentiable Navier-Stokes + G-PPO. RL closes the loop on physics and on proof.</div></div>
+</div>
+</section>
+
+<!-- ============ SECTION 6: WHY CLASSICAL METHODS DIDN'T SCALE ============ -->
+<section class="sec" id="scaling">
+<div class="sec-label">The wall classical methods hit</div>
+<h2>Why exact RL <span class="accent">didn't survive unmodified</span></h2>
+<p>The classical recipe &mdash; enumerate the state space, solve the Bellman equation exactly &mdash; is provably correct and provably unusable at scale. Three walls stopped it.</p>
+
+<div class="insights-grid">
+<div class="insight"><span class="num">&#932;</span><h3>Intractable state spaces</h3><p>Exact DP enumerates every state. Chess has <strong>10<sup>80</sup>&ndash;10<sup>180+</sup></strong>; Go has more positions than atoms in the observable universe. Tabular lookup is computationally impossible &mdash; you cannot store the table, let alone iterate it.</p></div>
+<div class="insight"><span class="num">&#932;</span><h3>The HJB dimension ceiling</h3><p>Classical non-linear control via the Hamilton-Jacobi-Bellman PDE is stuck at <strong>3&ndash;5 dimensions</strong>, rarely 10&ndash;100. Fluid dynamics at 100,000+ degrees of freedom, or a 30-joint humanoid robot, are simply out of reach of exact HJB.</p></div>
+<div class="insight"><span class="num">&#932;</span><h3>Rigid model dependence</h3><p>Model-based DP demands an exact transition matrix P(s'|s,a) or ODE &xhat;=f(x,u). For real environments &mdash; traffic, markets, opponents, turbulence &mdash; the model is precisely what you don't have. The strength of model-free RL is that it does not need it.</p></div>
+</div>
+
+<p>What survived from the classical era is not the algorithm but the <strong>abstraction</strong>: agents, states, actions, rewards, &pi;, V, Q, and the Bellman/TD logic that relates them. The deep revolution kept the math and swapped the substrate &mdash; a differentiable function approximator in place of the table, autodiff in place of enumeration. <span data-cite="bertsekas1996">Bertsekas &amp; Tsitsiklis saw this coming in 1996</span>; it took twenty years of compute for it to arrive.</p>
+</section>
+
+<!-- ============ SECTION 7: MARKET & VALUE CREATION ============ -->
+<section class="sec" id="market">
+<div class="sec-label">Market &amp; value creation</div>
+<h2>Where RL earns its <span class="accent">keep in 2026</span></h2>
+<p>The deep-RL revolution moved the field from a research curiosity to a deployable technology. Four markets now run on RL loops, and each one corresponds to a specific structural advantage of the framework.</p>
+
+<div class="market-grid">
+<div class="market"><div class="micon">&#127981;</div><h3>Industrial Deep MPC</h3><p>Pair a differentiable physical model with a neural controller to handle non-linear continuous control in <strong>aerospace, chemical plants, energy grids</strong> &mdash; bypassing the HJB dimensionality wall entirely.</p><span class="mtag">control &middot; physics</span></div>
+<div class="market"><div class="micon">&#129302;</div><h3>Hybrid physics-informed + Deep RL</h3><p>Model-based control for <strong>safety baselines</strong>, model-free Deep RL for adaptive optimization. The recipe for <em>robotics and autonomous vehicles</em> where a guaranteed-safe core matters.</p><span class="mtag">robotics &middot; AVs</span></div>
+<div class="market"><div class="micon">&#128202;</div><h3>Off-policy enterprise agents</h3><p>Q-learning and off-policy TD learn optimal policies from <strong>historical logs and human demonstrations</strong> &mdash; no risky live trial-and-error. The path to deploying RL inside a real business without breaking things.</p><span class="mtag">enterprise &middot; offline RL</span></div>
+<div class="market"><div class="micon">&#129504;</div><h3>Neuro-inspired continual learning</h3><p>TD-style mechanisms, borrowed from dopamine neurons, enable <strong>edge-AI hardware</strong> to learn on-device, low-power, in real time &mdash; the convergence of computational neuroscience and silicon.</p><span class="mtag">edge AI &middot; neuromorphic</span></div>
+<div class="market"><div class="micon">&#128172;</div><h3>LLM alignment &amp; agents</h3><p>RLHF &mdash; the three-stage pipeline that shaped ChatGPT &mdash; made RL the <strong>alignment layer</strong> of every frontier model. The next generation of agentic LLMs extends the same loop to tool use, browsing, and code execution.</p><span class="mtag">LLMs &middot; agents</span></div>
+<div class="market"><div class="micon">&#9878;</div><h3>RL for scientific discovery</h3><p>AlphaProof solves Olympiad problems; <span data-cite="hydrogym2025">HydroGym</span> controls fluids. RL-trained search is becoming a <strong>research instrument</strong>, not just an engineering tool &mdash; the same arc as symbolic regression and formal proof.</p><span class="mtag">science &middot; theorem proving</span></div>
+</div>
+
+<div class="pullquote">
+"The interesting cases are those in which actions affect not only the immediate reward but also the next situation, and through that all subsequent rewards. These two characteristics &mdash; trial-and-error search and delayed reward &mdash; are the two most important distinguishing features of reinforcement learning."
+<cite>&mdash; Sutton &amp; Barto, on why RL is not just supervised learning with a different loss</cite>
+</div>
+</section>
+
+<!-- ============ SECTION 8: DEEP LINKS ============ -->
+<section class="sec" id="links">
+<div class="sec-label">Go deeper</div>
+<h2>Inside the <span class="accent">Observatory</span></h2>
+<div class="deep-links">
+<a class="deep-link" href="rl-deep-dive.html"><span class="icon">&#128214;</span><span class="label"><strong>RL Deep-Dive</strong><small>The full reinforcement-learning curriculum &mdash; expression, intent, multi-language implementations, animated visualizations</small></span><span class="arrow">&rarr;</span></a>
+<a class="deep-link" href="convergence.html"><span class="icon">&#9883;</span><span class="label"><strong>The Convergence</strong><small>RL as Stage 5: how it closes the loop between formal proof, LLM reasoners, and physics discovery</small></span><span class="arrow">&rarr;</span></a>
+<a class="deep-link" href="deep-dive.html#sec7"><span class="icon">&sect;</span><span class="label"><strong>Deep-dive &sect;7 &middot; RLHF</strong><small>How the three-stage pipeline (SFT &rarr; reward model &rarr; PPO) shapes every modern LLM</small></span><span class="arrow">&rarr;</span></a>
+<a class="deep-link" href="deep-dive.html#sec8"><span class="icon">&sect;</span><span class="label"><strong>Deep-dive &sect;8 &middot; HydroGym</strong><small>Differentiable Navier-Stokes + Gradient-Enhanced PPO, controlling a Karman vortex street in real time</small></span><span class="arrow">&rarr;</span></a>
+<a class="deep-link" href="playgrounds.html"><span class="icon">&#9658;</span><span class="label"><strong>Interactive playgrounds</strong><small>Scrub parameters, watch the math move &mdash; grid-world Q-learning and Bellman value iteration, live in your browser</small></span><span class="arrow">&rarr;</span></a>
+<a class="deep-link" href="tags.html#rl"><span class="icon">#</span><span class="label"><strong>Topic: reinforcement learning</strong><small>Every source card, demo, and timeline entry tagged with RL across the Observatory</small></span><span class="arrow">&rarr;</span></a>
+</div>
+</section>
+
+<!-- ============ SECTION 9: SOURCE ============ -->
+<section class="sec" id="source">
+<div class="sec-label">Source &amp; further reading</div>
+<h2>Where this <span class="accent">comes from</span></h2>
+<p>This page is a synthesis of the reinforcement-learning lecture from the second edition of <span data-cite="ddbook2022"><em>Data-Driven Science and Engineering</em> by Steven L. Brunton and J. Nathan Kutz (Cambridge University Press, 2022)</span>. The companion site and downloadable chapters live at <a href="https://www.databookuw.com/">databookuw.com</a>, with full code on the book's <a href="https://github.com/dynamicslab/databook_python">GitHub repository</a>. For the canonical treatment of every concept here, <span data-cite="suttonbarto2018">Sutton &amp; Barto's <em>Reinforcement Learning: An Introduction</em> (2nd ed., MIT Press, 2018)</span> remains the field's reference text &mdash; freely available as a PDF.</p>
+<p>The historical arc draws on <span data-cite="bellman1957">Bellman's 1957 paper</span>, <span data-cite="watkins1989">Watkins's 1989 thesis</span>, <span data-cite="mnih2015">Mnih et al.'s 2015 DQN</span>, <span data-cite="silver2016">Silver et al.'s 2016 AlphaGo</span>, and the modern actor-critic line through <span data-cite="lillicrap2016">DDPG</span>, <span data-cite="haarnoja2018">SAC</span>, and <span data-cite="ppo2017">PPO</span>. The Observatory's own deep-dive documents <span data-cite="mavromatis2024">the full curriculum</span> and <span data-cite="hydrogym2025">the HydroGym extension into fluid control</span>.</p>
+</section>
+
+</main>
+
+<footer>
+<div class="footer-inner">
+<p>Part of the <a href="index.html">Mmnd Observatory</a> &middot; <a href="sources.html">Sources</a> &middot; <a href="playgrounds.html">Playgrounds</a> &middot; <a href="tags.html">Topics</a> &middot; <a href="timeline.html">Timeline</a> &middot; Built for a two-decade horizon.</p>
+</div>
+</footer>
+
+<script src="search-cite.js"></script>
+<script>
+function toggleTheme(){document.documentElement.classList.toggle('dark');localStorage.setItem('mmnd-theme',document.documentElement.classList.contains('dark')?'dark':'light')}
+(function(){const s=localStorage.getItem('mmnd-theme');const p=window.matchMedia('(prefers-color-scheme:dark)').matches;if(s==='dark'||(!s&&p))document.documentElement.classList.add('dark')})();
+if(window.renderMathInElement){renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}
+window.addEventListener('load',function(){setTimeout(function(){if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})},800)});
+</script>
+</body>
+</html>

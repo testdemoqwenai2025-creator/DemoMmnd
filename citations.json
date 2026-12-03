@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "version": "2026-11-21-v1",
+    "version": "2026-12-03-v1-rl",
     "description": "Citations registry for the Mmnd Observatory. Each entry is a primary source for a factual claim made on the synthesis page, timeline, or source cards. Cite-keys are referenced inline as superscript links. To cite a new claim, add an entry and reference its key. 'provenance' field documents the verification status: 'verified' (arXiv/DOI/journal confirmed), 'canonical-blog' (official blog post, no peer-reviewed paper), 'classical' (predates digital identifiers, standard reference given), 'observatory-internal' (concept documented in the observatory's own deep-dive, no external source)."
   },
   "citations": {
@@ -261,6 +261,166 @@
       "provenance": "verified",
       "url": "https://www.claymath.org/millennium/",
       "note": "The seven $1M problems; RH is the only one both a Hilbert and a Millennium problem."
+    },
+    "bellman1957": {
+      "key": "bellman1957",
+      "title": "A Markovian Decision Process",
+      "authors": "Richard Bellman",
+      "venue": "Journal of Mathematics and Mechanics 6(5):679-684",
+      "year": 1957,
+      "type": "journal",
+      "provenance": "classical",
+      "url": "https://www.jstor.org/stable/24900364",
+      "note": "Introduces the Bellman equation and dynamic programming for sequential decision-making."
+    },
+    "howard1960": {
+      "key": "howard1960",
+      "title": "Dynamic Programming and Markov Processes",
+      "authors": "Ronald A. Howard",
+      "venue": "MIT Press / John Wiley",
+      "year": 1960,
+      "type": "book",
+      "provenance": "classical",
+      "url": "https://archive.org/details/dynamicprogramm0000howa",
+      "note": "First systematic treatment of policy iteration for Markov decision processes."
+    },
+    "watkins1989": {
+      "key": "watkins1989",
+      "title": "Learning from Delayed Rewards",
+      "authors": "Christopher J.C.H. Watkins",
+      "venue": "PhD thesis, King's College Cambridge",
+      "year": 1989,
+      "type": "thesis",
+      "provenance": "classical",
+      "url": "http://www.cs.rhul.ac.uk/~chrisw/new_thesis.pdf",
+      "note": "Origin of Q-learning: off-policy TD control without a transition model."
+    },
+    "sutton1988": {
+      "key": "sutton1988",
+      "title": "Learning to Predict by the Methods of Temporal Differences",
+      "authors": "Richard S. Sutton",
+      "venue": "Machine Learning 3(1):9-44",
+      "year": 1988,
+      "type": "journal",
+      "provenance": "classical",
+      "url": "https://link.springer.com/article/10.1007/BF00115009",
+      "note": "Temporal-difference (TD) learning, the error signal at the heart of modern RL."
+    },
+    "bertsekas1996": {
+      "key": "bertsekas1996",
+      "title": "Neuro-Dynamic Programming",
+      "authors": "Dimitri P. Bertsekas, John N. Tsitsiklis",
+      "venue": "Athena Scientific",
+      "year": 1996,
+      "type": "book",
+      "provenance": "classical",
+      "url": "https://www.athenasc.com/ndpbook.html",
+      "note": "Bridges classical dynamic programming with approximate value functions / neural nets."
+    },
+    "suttonbarto2018": {
+      "key": "suttonbarto2018",
+      "title": "Reinforcement Learning: An Introduction (2nd ed.)",
+      "authors": "Richard S. Sutton, Andrew G. Barto",
+      "venue": "MIT Press",
+      "year": 2018,
+      "type": "book",
+      "provenance": "verified",
+      "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+      "note": "The canonical RL textbook. The reference for every concept on this page."
+    },
+    "mnih2015": {
+      "key": "mnih2015",
+      "title": "Human-level control through deep reinforcement learning",
+      "authors": "Volodymyr Mnih, Koray Kavukcuoglu, David Silver, et al.",
+      "venue": "Nature 518:529-533",
+      "year": 2015,
+      "type": "journal",
+      "provenance": "verified",
+      "doi": "10.1038/nature14236",
+      "url": "https://www.nature.com/articles/nature14236",
+      "note": "DQN: deep convolutional network as Q-function approximator, Atari-level control from pixels."
+    },
+    "silver2016": {
+      "key": "silver2016",
+      "title": "Mastering the game of Go with deep neural networks and tree search",
+      "authors": "David Silver, Aja Huang, Chris J. Maddison, et al.",
+      "venue": "Nature 529:484-489",
+      "year": 2016,
+      "type": "journal",
+      "provenance": "verified",
+      "doi": "10.1038/nature16961",
+      "url": "https://www.nature.com/articles/nature16961",
+      "note": "AlphaGo: value + policy networks with MCTS. First superhuman Go play."
+    },
+    "silver2017a3c": {
+      "key": "silver2017a3c",
+      "title": "Asynchronous Methods for Deep Reinforcement Learning",
+      "authors": "Volodymyr Mnih, Adria Puigdomenech Badia, Mehdi Mirza, et al.",
+      "venue": "arXiv:1602.01783 / ICML 2016",
+      "year": 2016,
+      "type": "conference",
+      "provenance": "verified",
+      "arxiv": "1602.01783",
+      "url": "https://arxiv.org/abs/1602.01783",
+      "note": "A3C: asynchronous actor-critic, the first stable deep RL training without experience replay."
+    },
+    "lillicrap2016": {
+      "key": "lillicrap2016",
+      "title": "Continuous control with deep reinforcement learning",
+      "authors": "Timothy P. Lillicrap, Jonathan J. Hunt, Alexander Pritzel, et al.",
+      "venue": "arXiv:1509.02971 / ICLR 2016",
+      "year": 2016,
+      "type": "conference",
+      "provenance": "verified",
+      "arxiv": "1509.02971",
+      "url": "https://arxiv.org/abs/1509.02971",
+      "note": "DDPG: off-policy actor-critic for continuous action spaces (robotics-grade control)."
+    },
+    "haarnoja2018": {
+      "key": "haarnoja2018",
+      "title": "Soft Actor-Critic: Off-Policy Maximum Entropy Deep RL with a Stochastic Actor",
+      "authors": "Tuomas Haarnoja, Aurick Zhou, Pieter Abbeel, Sergey Levine",
+      "venue": "arXiv:1801.01290 / ICML 2018",
+      "year": 2018,
+      "type": "conference",
+      "provenance": "verified",
+      "arxiv": "1801.01290",
+      "url": "https://arxiv.org/abs/1801.01290",
+      "note": "SAC: maximum-entropy actor-critic, the de-facto standard for continuous control in 2020s."
+    },
+    "todorov2012": {
+      "key": "todorov2012",
+      "title": "Optimal control theory",
+      "authors": "Emanuel Todorov",
+      "venue": "Bayesian Brain, MIT Press",
+      "year": 2006,
+      "type": "incollection",
+      "provenance": "classical",
+      "url": "https://homes.cs.washington.edu/~todorov/papers/TodorovBayesBrain.pdf",
+      "note": "The HJB / LQR connection and the KL-divergence framing of optimal control as probability."
+    },
+    "mavromatis2024": {
+      "key": "mavromatis2024",
+      "title": "GraphGym & the AlphaGo/Biology Nexus",
+      "authors": "(observatory synthesis)",
+      "venue": "Mmnd Observatory",
+      "year": 2024,
+      "type": "observatory",
+      "provenance": "observatory-internal",
+      "url": "rl-deep-dive.html",
+      "note": "Observatory internal reference to the RL deep-dive curriculum."
+    },
+    "ddbook2022": {
+      "key": "ddbook2022",
+      "title": "Data-Driven Science and Engineering (2nd ed.)",
+      "authors": "Steven L. Brunton, J. Nathan Kutz",
+      "venue": "Cambridge University Press",
+      "year": 2022,
+      "type": "book",
+      "provenance": "verified",
+      "url": "https://www.databookuw.com/",
+      "code_url": "https://github.com/dynamicslab/databook_python",
+      "note": "Source of the RL lecture synthesis on this page. Companion site databookuw.com."
     }
   }
 }

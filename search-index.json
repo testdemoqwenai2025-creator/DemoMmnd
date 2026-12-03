@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "version": "2026-11-21-v1",
+    "version": "2026-11-21-v1-rl",
     "description": "Search index for the Mmnd Observatory. Flat list of searchable entries built from code-data.json, tags.json, timeline.json, and the synthesis stages. Loaded by the header search box for client-side fuzzy match. Regenerate this file with scripts/phase5_build_search_index.py after changing any source registry.",
     "entryCount": 71
   },
@@ -714,6 +714,76 @@
       "kind": "page",
       "kindLabel": "Page",
       "text": "dashboard live status dashboard. dashboard status live page"
+    },
+    {
+      "id": "page:reinforcement-learning.html",
+      "title": "Reinforcement Learning",
+      "snippet": "The synthesis: 15 insights, the Bellman skeleton, model-based vs model-free, Q-learning, deep RL, and the 2026 market.",
+      "page": "reinforcement-learning.html",
+      "anchor": "",
+      "kind": "page",
+      "kindLabel": "Page",
+      "text": "reinforcement learning rl agent environment reward policy value function q-learning bellman deep mdp control theory neuroscience alpha go dqn ppo rlhf hydrogym brunton kutz sutton barto"
+    },
+    {
+      "id": "section:reinforcement-learning.html#insights",
+      "title": "15 RL insights: Pavlov to AlphaGo",
+      "snippet": "The load-bearing concepts: agent-environment loop, sparse rewards, π, V, Q, the curse of dimensionality, the deep RL revolution.",
+      "page": "reinforcement-learning.html",
+      "anchor": "insights",
+      "kind": "section",
+      "kindLabel": "Section",
+      "text": "insights multidisciplinary foundations agent environment loop sparse delayed rewards policy value function curse dimensionality model based free q function deep rl revolution"
+    },
+    {
+      "id": "section:reinforcement-learning.html#taxonomy",
+      "title": "RL taxonomy: model-based vs model-free",
+      "snippet": "The great divide — dynamic programming, LQR, HJB, Deep MPC vs gradient-free, Q-learning, policy gradient, actor-critic.",
+      "page": "reinforcement-learning.html",
+      "anchor": "taxonomy",
+      "kind": "section",
+      "kindLabel": "Section",
+      "text": "taxonomy model based free dynamic programming lqr kalman hjb mpc gradient q learning policy gradient actor critic a3c ddpg sac ppo"
+    },
+    {
+      "id": "section:reinforcement-learning.html#code",
+      "title": "RL algorithmic formulations",
+      "snippet": "Value evaluation, Q-learning step, and the DQN gradient step — the three update rules that run the field, in executable Python.",
+      "page": "reinforcement-learning.html",
+      "anchor": "code",
+      "kind": "section",
+      "kindLabel": "Section",
+      "text": "algorithm code value evaluation q learning step dqn gradient backprop autodiff bellman watkins mnih"
+    },
+    {
+      "id": "section:reinforcement-learning.html#history",
+      "title": "RL history: Pavlov to PPO",
+      "snippet": "A century of decisions — behaviorism, Bellman, TD learning, Q-learning, DQN, AlphaGo, SAC, RLHF, AlphaProof, HydroGym.",
+      "page": "reinforcement-learning.html",
+      "anchor": "history",
+      "kind": "section",
+      "kindLabel": "Section",
+      "text": "history pavlov thorndike wiener bellman howard sutton watkins tesauro mnih silver alpha go a3c ddpg ppo sac rlhf alphaproof hydrogym"
+    },
+    {
+      "id": "section:reinforcement-learning.html#market",
+      "title": "RL market & value creation 2026",
+      "snippet": "Deep MPC, hybrid physics-informed + Deep RL, off-policy enterprise agents, neuro-inspired edge AI, LLM alignment, RL for science.",
+      "page": "reinforcement-learning.html",
+      "anchor": "market",
+      "kind": "section",
+      "kindLabel": "Section",
+      "text": "market value creation deep mpc hybrid physics informed off policy enterprise agents neuro inspired edge ai llm alignment rlhf scientific discovery"
+    },
+    {
+      "id": "section:reinforcement-learning.html#math",
+      "title": "The RL mathematical skeleton",
+      "snippet": "Policy, value, Q, and the Bellman fixed point — the four objects and one equation that every RL algorithm varies.",
+      "page": "reinforcement-learning.html",
+      "anchor": "math",
+      "kind": "section",
+      "kindLabel": "Section",
+      "text": "mathematical skeleton policy value function q bellman equation fixed point discount gamma credit assignment exploration exploitation"
     }
   ]
 }
