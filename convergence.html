@@ -81,6 +81,12 @@ footer{border-top:1px solid var(--border);background:var(--secondary);padding:2r
 .footer-inner p{font-size:.75rem;color:var(--muted)}
 .footer-inner a{color:var(--primary);text-decoration:none}
 .footer-inner a:hover{text-decoration:underline}
+
+/* === Stage animations (zero-dependency canvas) === */
+.stage-viz{margin:1.5rem 0 0;padding:0;position:relative}
+.stage-viz canvas{width:100%;aspect-ratio:16/7;display:block;background:var(--secondary);border:1px solid var(--border);border-radius:.5rem;border-left:3px solid var(--primary)}
+.stage-viz .viz-caption{font-size:.75rem;color:var(--muted);text-align:center;margin-top:.5rem;font-style:italic;line-height:1.4}
+@media (prefers-reduced-motion: reduce){.stage-viz canvas{opacity:.9}}
 </style>
 </head>
 <body>
@@ -139,7 +145,8 @@ footer{border-top:1px solid var(--border);background:var(--secondary);padding:2r
 <div class="formula">$$\pi(x) = \sum_{n=1}^{\infty} \frac{\mu(n)}{n} \, \mathrm{Li}(x^{1/n}) \quad \text{(Riemann's explicit formula, 1859)}$$</div>
 <p>You can watch the staircase climb against the smooth logarithmic integral Li(x) in <a href="playgrounds.html">Playground 2</a>. The gap you see &mdash; the prime mystery &mdash; is what every subsequent stage of the convergence tries to close.</p>
 </div>
-<div class="deep-links">
+<div class="stage-viz"><canvas id="primesCanvas" aria-hidden="true"></canvas><div class="viz-caption">The prime-counting staircase &pi;(x) (stepped) against the smooth logarithmic integral Li(x).</div></div>
+    <div class="deep-links">
 <div class="deep-links-title">Go deeper</div>
 <a class="deep-link" href="playgrounds.html"><span class="icon">&#9658;</span><span class="label">Playground 2 &middot; the prime-counting step function &pi;(x) vs Li(x)</span><span class="arrow">&rarr;</span></a>
 <a class="deep-link" href="timeline.html#riemann"><span class="icon">&#128197;</span><span class="label">Timeline &middot; 1859 Riemann, 1896 PNT, 1900 Hilbert's 8th</span><span class="arrow">&rarr;</span></a>
@@ -157,7 +164,8 @@ footer{border-top:1px solid var(--border);background:var(--secondary);padding:2r
 <div class="pullquote">The exponent &frac12; in &radic;x is RH. Any larger exponent would be a weaker statement that does not imply RH; any smaller would be false.<span class="attribution">&mdash; the &radic;X theta-lift chain, card 16</span></div>
 <p>In <a href="playgrounds.html">Playground 1</a> you can scrub along the critical line and watch &zeta;(&frac12;+it) trace a parametric curve that crosses the origin at every Riemann zero (the first ten are tabulated: 14.13, 21.02, 25.01, &hellip;). In <a href="playgrounds.html">Playground 3</a> the same &radic;x appears as the gold band around the von Mangoldt staircase &psi;(x) &mdash; the visible RH envelope that the staircase never escapes.</p>
 </div>
-<div class="deep-links">
+<div class="stage-viz"><canvas id="zetaCanvas" aria-hidden="true"></canvas><div class="viz-caption">&zeta;(&frac12;+it) tracing a parametric curve; the curve crosses the origin at every Riemann zero (gold).</div></div>
+    <div class="deep-links">
 <div class="deep-links-title">Go deeper</div>
 <a class="deep-link" href="playgrounds.html"><span class="icon">&#9658;</span><span class="label">Playground 1 &middot; scrub the critical line, watch &zeta; cross zero</span><span class="arrow">&rarr;</span></a>
 <a class="deep-link" href="playgrounds.html"><span class="icon">&#9658;</span><span class="label">Playground 3 &middot; the &radic;X RH band around &psi;(x)</span><span class="arrow">&rarr;</span></a>
@@ -175,7 +183,8 @@ footer{border-top:1px solid var(--border);background:var(--secondary);padding:2r
 <div class="formula">$$\text{Lean formalizes: } \zeta(s) \neq 0 \text{ for } \mathrm{Re}(s) \geq \tfrac{7}{8},\ \mathrm{Im}(s) \neq 0 \quad \text{(Mathlib, 2025)}$$</div>
 <p>This is the hinge of the convergence. The same formal machinery that checks Lean proofs is the substrate on which AI reasoners operate: <em>if a machine can verify a proof, a machine can search for one</em>. The road from Riemann's 1859 pencil sketch to a 2026 Lean-checked zero-free region runs straight into the next stage.</p>
 </div>
-<div class="deep-links">
+<div class="stage-viz"><canvas id="leanCanvas" aria-hidden="true"></canvas><div class="viz-caption">A Lean proof tree: each tactic node is type-checked against the kernel (green = compiles).</div></div>
+    <div class="deep-links">
 <div class="deep-links-title">Go deeper</div>
 <a class="deep-link" href="sources.html#lean_riemann"><span class="icon">&#9878;</span><span class="label">Card 15 &middot; Lean, AlphaProof &amp; the Riemann zero-free region</span><span class="arrow">&rarr;</span></a>
 <a class="deep-link" href="sources.html#godel"><span class="icon">&#9878;</span><span class="label">Card 5 &middot; G&ouml;del/Turing &mdash; the limit of what can be proven at all</span><span class="arrow">&rarr;</span></a>
@@ -193,7 +202,8 @@ footer{border-top:1px solid var(--border);background:var(--secondary);padding:2r
 <div class="pullquote">Attention is all you need &mdash; but attention without verification is hallucination. The formal system is what turns a fluent speaker into a reliable mathematician.<span class="attribution">&mdash; the convergence, stage 4</span></div>
 <p>And the loop is not just proof. The same LLM that reads Lean tactics can read <a href="sources.html#bottleneck">information bottlenecks</a> (card 9), compress <a href="sources.html#kolmogorov">Kolmogorov complexity</a> (card 6), and &mdash; <span data-cite="wsp2026">via <a href="deep-dive.html#sec_wsp">Weight-Space Programming</a> &mdash; directly read and write the weights of another network</span>. The boundary between reasoning and surgery begins to blur.</p>
 </div>
-<div class="deep-links">
+<div class="stage-viz"><canvas id="attnCanvas" aria-hidden="true"></canvas><div class="viz-caption">Scaled dot-product attention: one query attends across keys, edge thickness = attention weight.</div></div>
+    <div class="deep-links">
 <div class="deep-links-title">Go deeper</div>
 <a class="deep-link" href="sources.html#attention"><span class="icon">&#9878;</span><span class="label">Card 4 &middot; scaled dot-product attention (Vaswani et al., 2017)</span><span class="arrow">&rarr;</span></a>
 <a class="deep-link" href="sources.html#loeb"><span class="icon">&#9878;</span><span class="label">Card 10 &middot; L&ouml;b's theorem &mdash; when a system can trust itself</span><span class="arrow">&rarr;</span></a>
@@ -212,7 +222,8 @@ footer{border-top:1px solid var(--border);background:var(--secondary);padding:2r
 <p>Since 2022 this is not abstract. <span data-cite="instructgpt2022,ppo2017"><strong>RLHF</strong> &mdash; Reinforcement Learning from Human Feedback &mdash; is the three-stage pipeline (supervised fine-tuning, reward model, PPO) that shaped ChatGPT and every frontier LLM since.</span> The deep-dive <a href="deep-dive.html#sec7">&sect;7</a> documents the recipe. <span data-cite="hydrogym2025">The same loop, taken into physics, becomes <a href="deep-dive.html#sec8">HydroGym</a>: differentiable fluid dynamics paired with Gradient-Enhanced PPO, controlling a Karman vortex street in real time, with zero-shot transfer from 2D training to 3D deployment.</span></p>
 <p>Notice the recursion. The LLM that proposes Lean proofs (stage 4) is itself the product of RL (stage 5). The agent that learns to prove is shaped by reward. And the reward that shapes it can, in principle, be &lsquo;did the proof compile?&rsquo; &mdash; the formal system (stage 3) supplying the ground truth that the RL loop (stage 5) optimizes against. The three stages are not parallel; they are a closed loop.</p>
 </div>
-<div class="deep-links">
+<div class="stage-viz"><canvas id="rlCanvas" aria-hidden="true"></canvas><div class="viz-caption">The agent&ndash;environment loop: action out, observation + reward back; the value V(s) rises as the policy improves.</div></div>
+    <div class="deep-links">
 <div class="deep-links-title">Go deeper</div>
 <a class="deep-link" href="deep-dive.html#sec7"><span class="icon">&sect;</span><span class="label">Deep-dive &sect;7 &middot; RLHF: how RL shapes every modern LLM</span><span class="arrow">&rarr;</span></a>
 <a class="deep-link" href="deep-dive.html#sec8"><span class="icon">&sect;</span><span class="label">Deep-dive &sect;8 &middot; HydroGym: RL meets fluid dynamics (G-PPO)</span><span class="arrow">&rarr;</span></a>
@@ -230,7 +241,8 @@ footer{border-top:1px solid var(--border);background:var(--secondary);padding:2r
 <p>This is the final convergence. The primes (stage 1) posed the original question of structure beneath apparent chaos. The zeta function (stage 2) gave the analytic handle. Formal proof (stage 3) made verification mechanical. LLM reasoners (stage 4) made search fluent. Reinforcement learning (stage 5) made the agent goal-directed. And SINDy (stage 6) is the same principle applied to physics: <strong>find the sparse, verifiable law that the data implies</strong>. The Schr&ouml;dinger equation (card 3), the Hamiltonian (deep-dive &sect;4), the adjoint method (deep-dive &sect;5) &mdash; each is a case where the governing equation can now be recovered from observation by a machine, checked for consistency, and refined by an RL-trained agent that gets reward for prediction accuracy.</p>
 <div class="pullquote">The same shape &mdash; sparse structure recovered from data, verified against ground truth, refined by consequence &mdash; runs from Riemann's explicit formula to SINDy's library. The convergence is not an analogy; it is a single method, seen at six scales.<span class="attribution">&mdash; the convergence, closing</span></div>
 </div>
-<div class="deep-links">
+<div class="stage-viz"><canvas id="sindyCanvas" aria-hidden="true"></canvas><div class="viz-caption">Sparse regression: many candidate basis terms dim out; a sparse few (the discovered &Xi;) light up.</div></div>
+    <div class="deep-links">
 <div class="deep-links-title">Go deeper</div>
 <a class="deep-link" href="deep-dive.html#sec3"><span class="icon">&sect;</span><span class="label">Deep-dive &sect;3 &middot; SINDy: discovering the actual equation</span><span class="arrow">&rarr;</span></a>
 <a class="deep-link" href="sources.html#schrodinger"><span class="icon">&#9878;</span><span class="label">Card 3 &middot; the Schr&ouml;dinger equation</span><span class="arrow">&rarr;</span></a>
@@ -263,6 +275,353 @@ function toggleTheme(){document.documentElement.classList.toggle('dark');localSt
 document.addEventListener('DOMContentLoaded',function(){
   if(window.renderMathInElement){renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:false},{left:'$',right:'$',display:false}]})}
 });
+
+// === Stage animations: zero-dependency canvas, scroll-triggered ===
+(function(){
+  var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function prepCanvas(cv){
+    var ctx=cv.getContext('2d'); var dpr=devicePixelRatio||1;
+    var r=cv.getBoundingClientRect();
+    if(r.width<10) return null;
+    var nw=Math.round(r.width*dpr), nh=Math.round(r.height*dpr);
+    if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh}
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    return {ctx:ctx, W:r.width, H:r.height};
+  }
+  function isDark(){return document.documentElement.classList.contains('dark')}
+  function pcol(){return getComputedStyle(document.documentElement).getPropertyValue('--primary').trim()||'#c2410c'}
+  function mcol(){return getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#736a5e'}
+  function scol(){return getComputedStyle(document.documentElement).getPropertyValue('--secondary').trim()||'#f0ebe3'}
+  function fgcol(){return getComputedStyle(document.documentElement).getPropertyValue('--fg').trim()||'#1a1a1a'}
+
+  var states={}; // id -> {t, active, raf}
+
+  function loop(id, draw){
+    var cv=document.getElementById(id); if(!cv) return;
+    function frame(){
+      var s=states[id]; if(!s) return;
+      if(s.active){ s.t += 0.016; draw(cv, s.t); }
+      s.raf=requestAnimationFrame(frame);
+    }
+    states[id].raf=requestAnimationFrame(frame);
+  }
+
+  function watch(id, draw){
+    var cv=document.getElementById(id); if(!cv) return;
+    states[id]={t:0, active:false, raf:null};
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ states[id].active=true; if(!states[id].raf) loop(id,draw); }
+        else { states[id].active=false; }
+      });
+    },{threshold:0.15});
+    obs.observe(cv);
+    // draw one static frame for reduced-motion / first paint
+    draw(cv, 0.5);
+  }
+
+  // ---- Stage 1: prime staircase pi(x) vs Li(x) ----
+  function drawPrimes(cv,t){
+    var g=prepCanvas(cv); if(!g) return; var ctx=g.ctx,W=g.W,H=g.H;
+    ctx.clearRect(0,0,W,H);
+    var padL=34,padB=22,padT=14,padR=12;
+    var x0=padL, y0=H-padB, x1=W-padR, y1=padT;
+    var w=x1-x0, h=y0-y1;
+    // axes
+    ctx.strokeStyle=mcol(); ctx.lineWidth=1; ctx.globalAlpha=.5;
+    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x0,y1); ctx.stroke();
+    ctx.globalAlpha=1;
+    // Li(x) smooth curve
+    var N=120; ctx.strokeStyle=pcol(); ctx.lineWidth=2; ctx.globalAlpha=.85;
+    ctx.beginPath();
+    for(var i=0;i<=N;i++){
+      var px=x0+w*(i/N);
+      var u=i/N; var li=Math.log(1+u*7.5)/Math.log(8.5); // smooth-ish
+      var py=y0-h*li;
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+    // pi(x) staircase: primes up to a moving cap
+    var primes=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113];
+    var maxN=110; var cap=Math.max(2, 5 + (t*18 % (maxN-5)));
+    ctx.strokeStyle=fgcol(); ctx.lineWidth=2.2; ctx.beginPath();
+    var count=0, prevPx=x0, prevPy=y0;
+    ctx.moveTo(prevPx,prevPy);
+    for(var k=0;k<primes.length;k++){
+      if(primes[k]>cap) break;
+      var px=x0+w*(primes[k]/maxN);
+      var py=y0-h*(count/Math.max(1,count+ (primes.length-k)*0.3));
+      // recompute properly: pi(x)=count+1 at this prime
+      count=k+1;
+      py=y0-h*(count/primes.length);
+      ctx.lineTo(px,prevPy); ctx.lineTo(px,py);
+      prevPx=px; prevPy=py;
+    }
+    // extend flat to cap
+    var capx=x0+w*(cap/maxN);
+    ctx.lineTo(capx,prevPy);
+    ctx.stroke();
+    // moving marker dot
+    ctx.fillStyle=pcol(); ctx.shadowColor=pcol(); ctx.shadowBlur=8;
+    ctx.beginPath(); ctx.arc(capx,prevPy,3.5,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+    // labels
+    ctx.fillStyle=mcol(); ctx.font='10px Georgia,serif'; ctx.textAlign='left';
+    ctx.fillText('Li(x)', x1-34, y1+ (H-y0)+10 );
+    ctx.fillText('\u03c0(x)', capx+6, prevPy-6);
+    ctx.textAlign='right'; ctx.fillText('x', x1, y0+14);
+  }
+
+  // ---- Stage 2: zeta(1/2+it) parametric curve crossing zeros ----
+  function drawZeta(cv,t){
+    var g=prepCanvas(cv); if(!g) return; var ctx=g.ctx,W=g.W,H=g.H;
+    ctx.clearRect(0,0,W,H);
+    var cx=W/2, cy=H/2;
+    // axes through origin
+    ctx.strokeStyle=mcol(); ctx.lineWidth=1; ctx.globalAlpha=.35;
+    ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(W,cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,H); ctx.stroke();
+    ctx.globalAlpha=1;
+    // first Riemann zeros (imaginary parts)
+    var zeros=[14.134,21.022,25.011,30.425,32.935,37.586,40.917,43.327,48.005,49.774];
+    var scale=Math.min(W,H)*0.34;
+    var tmax=zeros[zeros.length-1]+6;
+    // draw the curve up to a moving t
+    var drawT=(t*14 % tmax);
+    ctx.strokeStyle=fgcol(); ctx.lineWidth=1.6; ctx.globalAlpha=.9;
+    ctx.beginPath();
+    var started=false;
+    for(var s=0;s<=400;s++){
+      var tt=(s/400)*drawT;
+      // crude zeta approximation on critical line: use a spiral-ish model
+      // real and imag as decaying rotating vector (visual, not numerically exact)
+      var decay=Math.exp(-tt*0.045);
+      var re=decay*Math.cos(tt*0.9)+ 0.15*Math.sin(tt*0.3);
+      var im=decay*Math.sin(tt*0.9)+ 0.12*Math.cos(tt*0.3);
+      var px=cx+re*scale, py=cy-im*scale;
+      if(!started){ctx.moveTo(px,py); started=true} else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+    // zero crossings (gold dots)
+    ctx.fillStyle='#d4a017'; ctx.shadowColor='#d4a017'; ctx.shadowBlur=6;
+    for(var z=0; z<zeros.length; z++){
+      if(zeros[z]>drawT) break;
+      var zy=cy - (0.12*scale);
+      var zx=cx;
+      // place along the curve: approximate position near zero
+      var decay=Math.exp(-zeros[z]*0.045);
+      var px=cx+ (decay*Math.cos(zeros[z]*0.9)+0.15*Math.sin(zeros[z]*0.3))*scale;
+      var py=cy- (decay*Math.sin(zeros[z]*0.9)+0.12*Math.cos(zeros[z]*0.3))*scale;
+      ctx.beginPath(); ctx.arc(px,py,4,0,Math.PI*2); ctx.fill();
+    }
+    ctx.shadowBlur=0;
+    // moving tip
+    var tipDecay=Math.exp(-drawT*0.045);
+    var tipx=cx+(tipDecay*Math.cos(drawT*0.9)+0.15*Math.sin(drawT*0.3))*scale;
+    var tipy=cy-(tipDecay*Math.sin(drawT*0.9)+0.12*Math.cos(drawT*0.3))*scale;
+    ctx.fillStyle=pcol(); ctx.shadowColor=pcol(); ctx.shadowBlur=10;
+    ctx.beginPath(); ctx.arc(tipx,tipy,4,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+    ctx.fillStyle=mcol(); ctx.font='10px Georgia,serif'; ctx.textAlign='left';
+    ctx.fillText('Re', cx+4, 12); ctx.fillText('Im', W-14, cy-4);
+    ctx.fillText('zeros (gold)', 8, H-6);
+  }
+
+  // ---- Stage 3: Lean proof tree ----
+  function drawLean(cv,t){
+    var g=prepCanvas(cv); if(!g) return; var ctx=g.ctx,W=g.W,H=g.H;
+    ctx.clearRect(0,0,W,H);
+    // tree nodes (x,y,label) y grows downward
+    var nodes=[
+      [0.5,0.10,'goal'],
+      [0.30,0.40,'tactic A'],[0.70,0.40,'tactic B'],
+      [0.18,0.72,'h1'],[0.42,0.72,'h2'],[0.60,0.72,'h3'],[0.82,0.72,'h4']
+    ];
+    var edges=[[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]];
+    // progressive reveal based on t
+    var reveal=Math.min(nodes.length, 1 + Math.floor((t*1.2) % (nodes.length+2)));
+    // draw edges first
+    ctx.strokeStyle=pcol(); ctx.globalAlpha=.45; ctx.lineWidth=1.5;
+    edges.forEach(function(e){
+      if(e[0]>=reveal||e[1]>=reveal) return;
+      var a=nodes[e[0]], b=nodes[e[1]];
+      ctx.beginPath();
+      ctx.moveTo(a[0]*W, a[1]*H); ctx.lineTo(b[0]*W, b[1]*H); ctx.stroke();
+    });
+    ctx.globalAlpha=1;
+    // nodes
+    nodes.forEach(function(n,i){
+      if(i>=reveal) return;
+      var x=n[0]*W, y=n[1]*H;
+      var checked = i<reveal-1; // earlier nodes are checked
+      ctx.fillStyle= checked?'#2f8f5a':pcol();
+      ctx.shadowColor= checked?'#2f8f5a':pcol(); ctx.shadowBlur= checked?6:0;
+      ctx.beginPath(); ctx.arc(x,y,9,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+      ctx.fillStyle='#fff'; ctx.font='bold 9px Georgia,serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(checked?'\u2713':'?', x, y+0.5);
+      ctx.textBaseline='alphabetic';
+    });
+    ctx.fillStyle=mcol(); ctx.font='10px Georgia,serif'; ctx.textAlign='left';
+    ctx.fillText('kernel type-checks each node \u2014 green = compiles', 8, H-6);
+  }
+
+  // ---- Stage 4: scaled dot-product attention ----
+  function drawAttn(cv,t){
+    var g=prepCanvas(cv); if(!g) return; var ctx=g.ctx,W=g.W,H=g.H;
+    ctx.clearRect(0,0,W,H);
+    var qy=H*0.5, qx=W*0.16;
+    var keys=[];
+    var nk=6;
+    for(var i=0;i<nk;i++){ keys.push({x:W*(0.40+0.10*i), y:H*(0.22+0.56*((i%3)/2))}); }
+    // compute weights as softmax of sin(t + offset)
+    var logits=keys.map(function(k,i){return Math.sin(t*0.9 + i*1.1)});
+    var mx=Math.max.apply(null,logits); var exps=logits.map(function(l){return Math.exp(l-mx)});
+    var sum=exps.reduce(function(a,b){return a+b},0);
+    var weights=exps.map(function(e){return e/sum});
+    // draw edges (thickness = weight)
+    keys.forEach(function(k,i){
+      ctx.strokeStyle=pcol(); ctx.globalAlpha=0.25+0.65*weights[i];
+      ctx.lineWidth=0.8+4.5*weights[i];
+      ctx.beginPath(); ctx.moveTo(qx,qy); ctx.lineTo(k.x,k.y); ctx.stroke();
+    });
+    ctx.globalAlpha=1;
+    // query node
+    ctx.fillStyle=pcol(); ctx.shadowColor=pcol(); ctx.shadowBlur=12;
+    ctx.beginPath(); ctx.arc(qx,qy,10,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+    ctx.fillStyle='#fff'; ctx.font='bold 9px Georgia,serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('Q', qx, qy+0.5); ctx.textBaseline='alphabetic';
+    // key nodes
+    keys.forEach(function(k,i){
+      ctx.fillStyle= isDark()?'#f5f0ea':'#1a1a1a';
+      ctx.globalAlpha=0.4+0.6*weights[i];
+      ctx.beginPath(); ctx.arc(k.x,k.y,7,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=mcol(); ctx.globalAlpha=1; ctx.font='9px Georgia,serif';
+      ctx.fillText('k'+(i+1), k.x, k.y-12);
+    });
+    ctx.globalAlpha=1;
+    ctx.fillStyle=mcol(); ctx.font='10px Georgia,serif'; ctx.textAlign='left';
+    ctx.fillText('attention(Q,K) = softmax(QK\u1d40/\u221ad) \u2014 edge width = weight', 8, H-6);
+  }
+
+  // ---- Stage 5: agent-environment loop + rising value ----
+  function drawRL(cv,t){
+    var g=prepCanvas(cv); if(!g) return; var ctx=g.ctx,W=g.W,H=g.H;
+    ctx.clearRect(0,0,W,H);
+    var ax=W*0.28, ay=H*0.42, ex=W*0.72, ey=H*0.42;
+    var R=26;
+    // loop arcs
+    ctx.strokeStyle=pcol(); ctx.lineWidth=2; ctx.globalAlpha=.85;
+    // top arc: action (agent -> env)
+    ctx.beginPath(); ctx.moveTo(ax+R, ay-R*0.4);
+    ctx.quadraticCurveTo((ax+ex)/2, ay-70, ex-R, ey-R*0.4); ctx.stroke();
+    // bottom arc: obs+reward (env -> agent)
+    ctx.strokeStyle='#7c3aed';
+    ctx.beginPath(); ctx.moveTo(ex-R, ey+R*0.4);
+    ctx.quadraticCurveTo((ax+ex)/2, ay+70, ax+R, ay+R*0.4); ctx.stroke();
+    ctx.globalAlpha=1;
+    // flowing particles along action arc
+    var n=6;
+    for(var i=0;i<n;i++){
+      var p=((t*0.5+i/n)%1);
+      var px=ax+R + (ex-R-(ax+R))*p;
+      var py=(ay-R*0.4) + (-70+ (70-(-70))*p)*Math.sin(p*Math.PI)*0 + ( (ay-70) + ( (ey-R*0.4)-(ay-R*0.4) )*p - (ay-70) );
+      // simpler: quadratic point
+      var qx=(ax+ex)/2, qy=ay-70;
+      var bx=(1-p)*(1-p)*(ax+R) + 2*(1-p)*p*qx + p*p*(ex-R);
+      var by=(1-p)*(1-p)*(ay-R*0.4) + 2*(1-p)*p*qy + p*p*(ey-R*0.4);
+      ctx.fillStyle=pcol(); ctx.shadowColor=pcol(); ctx.shadowBlur=6;
+      ctx.globalAlpha=Math.sin(p*Math.PI);
+      ctx.beginPath(); ctx.arc(bx,by,2.5,0,Math.PI*2); ctx.fill();
+    }
+    // particles along reward arc
+    for(var i=0;i<n;i++){
+      var p=((t*0.4+i/n)%1);
+      var qx=(ax+ex)/2, qy=ay+70;
+      var bx=(1-p)*(1-p)*(ex-R) + 2*(1-p)*p*qx + p*p*(ax+R);
+      var by=(1-p)*(1-p)*(ey+R*0.4) + 2*(1-p)*p*qy + p*p*(ay+R*0.4);
+      ctx.fillStyle='#7c3aed'; ctx.shadowColor='#7c3aed'; ctx.shadowBlur=6;
+      ctx.globalAlpha=Math.sin(p*Math.PI);
+      ctx.beginPath(); ctx.arc(bx,by,2.5,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha=1; ctx.shadowBlur=0;
+    // agent + env circles
+    ctx.fillStyle=isDark()?'#1f1c16':'#fefcf8';
+    ctx.strokeStyle=pcol(); ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(ax,ay,R,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(ex,ey,R,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=fgcol(); ctx.font='bold 11px Georgia,serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('agent', ax, ay+0.5); ctx.fillText('env', ex, ey+0.5);
+    ctx.textBaseline='alphabetic';
+    // labels on arcs
+    ctx.fillStyle=pcol(); ctx.font='10px Georgia,serif';
+    ctx.fillText('action', (ax+ex)/2, ay-78);
+    ctx.fillStyle='#7c3aed'; ctx.fillText('reward + obs', (ax+ex)/2, ay+88);
+    // rising value mini-chart (bottom-left)
+    var mx=14,my=H-14, mw=70, mh=26;
+    ctx.strokeStyle=mcol(); ctx.globalAlpha=.4; ctx.lineWidth=1;
+    ctx.strokeRect(mx,my-mh,mw,mh); ctx.globalAlpha=1;
+    ctx.strokeStyle=pcol(); ctx.lineWidth=1.8; ctx.beginPath();
+    for(var s=0;s<=40;s++){
+      var u=s/40; var v=1-Math.exp(-u*3 - (t*0.6%4)); v=Math.min(1,v);
+      var px=mx+u*mw, py=my-(v*mh);
+      if(s===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+    ctx.fillStyle=mcol(); ctx.font='9px Georgia,serif'; ctx.textAlign='left';
+    ctx.fillText('V(s)', mx+mw+4, my-4);
+  }
+
+  // ---- Stage 6: SINDy sparse regression ----
+  function drawSINDy(cv,t){
+    var g=prepCanvas(cv); if(!g) return; var ctx=g.ctx,W=g.W,H=g.H;
+    ctx.clearRect(0,0,W,H);
+    var cols=12, rows=8;
+    var cw=W/cols, rh=H/rows;
+    // which columns are the sparse discovered set
+    var sparse={2:true,5:true,8:true};
+    // animate a "selection sweep"
+    var sweep=(t*0.5 % 1.4);
+    for(var c=0;c<cols;c++){
+      var isSparse=sparse[c];
+      // dimming level: sparse cols light up after sweep passes
+      var lit = isSparse && sweep> (c/cols);
+      for(var r=0;r<rows;r++){
+        var x=c*cw, y=r*rh;
+        var pad=2;
+        if(lit){
+          ctx.fillStyle=pcol(); ctx.globalAlpha=0.55+0.35*Math.sin(t*2+r*0.7);
+        } else if(isSparse){
+          ctx.fillStyle=fgcol(); ctx.globalAlpha=0.12;
+        } else {
+          ctx.fillStyle=mcol(); ctx.globalAlpha=0.06;
+        }
+        ctx.fillRect(x+pad,y+pad,cw-2*pad,rh-2*pad);
+      }
+      ctx.globalAlpha=1;
+      // column header check for sparse
+      if(lit){
+        ctx.fillStyle='#2f8f5a'; ctx.font='bold 11px Georgia,serif'; ctx.textAlign='center';
+        ctx.fillText('\u2713', x+cw/2, 12);
+      }
+    }
+    ctx.fillStyle=mcol(); ctx.font='10px Georgia,serif'; ctx.textAlign='left';
+    ctx.fillText('\u0398(X) candidate library \u2192 sparse \u039E discovered', 8, H-6);
+  }
+
+  // ---- boot ----
+  function boot(){
+    watch('primesCanvas', drawPrimes);
+    watch('zetaCanvas', drawZeta);
+    watch('leanCanvas', drawLean);
+    watch('attnCanvas', drawAttn);
+    watch('rlCanvas', drawRL);
+    watch('sindyCanvas', drawSINDy);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  // redraw on theme change (colors come from CSS vars)
+  document.documentElement.addEventListener('transitionstart', function(){});
+})();
 </script>
 
 <script src="search-cite.js"></script>
