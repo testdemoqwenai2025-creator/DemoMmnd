@@ -392,42 +392,6 @@
       "description": "Agents, rewards, policies and the Bellman equation — from dynamic programming to deep RL, RLHF and beyond.",
       "entries": [
         {
-          "page": "reinforcement-learning.html",
-          "anchor": "",
-          "label": "Reinforcement Learning (synthesis)",
-          "kind": "page"
-        },
-        {
-          "page": "reinforcement-learning.html",
-          "anchor": "insights",
-          "label": "15 insights: Pavlov to AlphaGo",
-          "kind": "section"
-        },
-        {
-          "page": "reinforcement-learning.html",
-          "anchor": "taxonomy",
-          "label": "Model-based vs model-free taxonomy",
-          "kind": "section"
-        },
-        {
-          "page": "reinforcement-learning.html",
-          "anchor": "code",
-          "label": "Algorithmic formulations (Q-learning, DQN)",
-          "kind": "section"
-        },
-        {
-          "page": "reinforcement-learning.html",
-          "anchor": "history",
-          "label": "Historical arc: 1890s to 2026",
-          "kind": "section"
-        },
-        {
-          "page": "reinforcement-learning.html",
-          "anchor": "market",
-          "label": "Market & value creation in 2026",
-          "kind": "section"
-        },
-        {
           "page": "rl-deep-dive.html",
           "anchor": "",
           "label": "RL Deep-Dive (full curriculum)",
