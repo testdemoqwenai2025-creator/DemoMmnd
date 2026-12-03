@@ -68,6 +68,18 @@ footer{border-top:1px solid var(--border);background:var(--secondary);padding:2r
 .footer-inner p{font-size:.75rem;color:var(--muted)}
 .footer-inner a{color:var(--primary);text-decoration:none}
 .footer-inner a:hover{text-decoration:underline}
+
+/* === Animated rail === */
+.timeline{position:relative}
+.timeline .tl-rail-fill{position:absolute;left:.375rem;top:.5rem;bottom:.5rem;width:2px;background:linear-gradient(to bottom,#c2410c,#7c3aed 35%,#0891b2 65%,#be185d);transform-origin:top;transform:scaleY(0);transition:transform .08s linear;z-index:0;opacity:.85}
+/* node active pulse */
+.tl-entry.tl-active::before{box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--tl-dot,var(--primary)),0 0 10px 2px var(--tl-dot,var(--primary));transform:scale(1.25)}
+.tl-entry::before{transition:box-shadow .35s,transform .35s}
+/* progress badge */
+.tl-prog{position:fixed;top:4.5rem;right:1rem;z-index:60;display:flex;align-items:center;gap:.5rem;padding:.375rem .75rem;border-radius:1.25rem;background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--border);font-size:.75rem;font-variant-numeric:tabular-nums;color:var(--fg);opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s;font-weight:500}
+.tl-prog.visible{opacity:1;transform:translateY(0)}
+.tl-prog .tl-prog-dot{width:.625rem;height:.625rem;border-radius:50%;background:var(--primary);box-shadow:0 0 6px 1px var(--primary);transition:background .3s,box-shadow .3s}
+@media (prefers-reduced-motion: reduce){.timeline .tl-rail-fill{transition:none;transform:scaleY(var(--tl-fill,1))}.tl-entry::before{transition:none}}
 </style>
 </head>
 <body>
@@ -213,6 +225,105 @@ window.addEventListener('hashchange',()=>{
   if(h){h.split(',').forEach(t=>{if(THREADS[t])activeThreads.add(t);});}
   render();
 });
+
+// === Animated rail: scroll-driven fill + node activation + progress badge ===
+(function(){
+  var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rail=null, prog=null, progDot=null, progText=null;
+  var nodeObs=null;
+  var lastFill=0;
+
+  function ensureRail(){
+    var tl=document.getElementById('timeline'); if(!tl) return;
+    if(!tl.querySelector('.tl-rail-fill')){
+      rail=document.createElement('div'); rail.className='tl-rail-fill';
+      tl.insertBefore(rail, tl.firstChild);
+    } else { rail=tl.querySelector('.tl-rail-fill'); }
+  }
+  function ensureProg(){
+    if(prog) return;
+    prog=document.createElement('div'); prog.className='tl-prog';
+    prog.innerHTML='<span class="tl-prog-dot"></span><span class="tl-prog-text">0 / 0</span>';
+    document.body.appendChild(prog);
+    progDot=prog.querySelector('.tl-prog-dot');
+    progText=prog.querySelector('.tl-prog-text');
+  }
+
+  function updateFill(){
+    if(!rail) return;
+    var tl=document.getElementById('timeline'); if(!tl) return;
+    var rect=tl.getBoundingClientRect();
+    var vh=window.innerHeight;
+    // fraction of the timeline that is above the viewport center
+    var center=vh*0.55;
+    var traveled=center - rect.top;
+    var total=rect.height;
+    var frac=Math.max(0,Math.min(1, traveled/total));
+    lastFill=frac;
+    if(REDUCED){
+      rail.style.transform='scaleY(1)';
+      rail.style.setProperty('--tl-fill','1');
+    } else {
+      rail.style.transform='scaleY('+frac.toFixed(4)+')';
+    }
+  }
+
+  function updateBadge(){
+    if(!prog||!progText) return;
+    var entries=Array.prototype.slice.call(document.querySelectorAll('.tl-entry:not(.hidden)'));
+    var total=entries.length; if(total===0){prog.classList.remove('visible');return;}
+    var vh=window.innerHeight; var center=vh*0.55;
+    // count entries whose top is above the viewport center
+    var read=0, centered=null, minDist=Infinity;
+    entries.forEach(function(e){
+      var r=e.getBoundingClientRect();
+      if(r.top < center) read++;
+      var d=Math.abs(r.top - center);
+      if(d<minDist){minDist=d; centered=e;}
+    });
+    read=Math.min(read,total);
+    progText.textContent=read+' / '+total;
+    // dot color = the centered entry's thread color (from --tl-dot)
+    if(centered){
+      var col=getComputedStyle(centered).getPropertyValue('--tl-dot').trim()||'#c2410c';
+      progDot.style.background=col; progDot.style.boxShadow='0 0 6px 1px '+col;
+    }
+    prog.classList.toggle('visible', total>0);
+  }
+
+  function bindNodes(){
+    var entries=document.querySelectorAll('.tl-entry:not(.hidden)');
+    if(!entries||!entries.length) return;
+    if(nodeObs) nodeObs.disconnect();
+    nodeObs=new IntersectionObserver(function(recs){
+      recs.forEach(function(r){
+        if(r.isIntersecting) r.target.classList.add('tl-active');
+        else r.target.classList.remove('tl-active');
+      });
+    },{threshold:0.35, rootMargin:'-15% 0px -45% 0px'});
+    entries.forEach(function(e){ nodeObs.observe(e); });
+  }
+
+  function onScroll(){
+    updateFill();
+    updateBadge();
+  }
+
+  function init(){
+    ensureRail(); ensureProg();
+    bindNodes();
+    updateFill(); updateBadge();
+  }
+
+  // re-bind after dynamic content renders (timeline.json load + filter changes)
+  window.addEventListener('mmnd-content-changed', function(){
+    ensureRail(); bindNodes(); updateFill(); updateBadge();
+  });
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll, {passive:true});
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
 </script>
 
 <script src="search-cite.js"></script>
