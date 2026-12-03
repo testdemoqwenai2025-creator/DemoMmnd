@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "version": "2026-12-03-v1-rl",
+    "version": "2026-12-03-v2-rl-video",
     "description": "Citations registry for the Mmnd Observatory. Each entry is a primary source for a factual claim made on the synthesis page, timeline, or source cards. Cite-keys are referenced inline as superscript links. To cite a new claim, add an entry and reference its key. 'provenance' field documents the verification status: 'verified' (arXiv/DOI/journal confirmed), 'canonical-blog' (official blog post, no peer-reviewed paper), 'classical' (predates digital identifiers, standard reference given), 'observatory-internal' (concept documented in the observatory's own deep-dive, no external source)."
   },
   "citations": {
@@ -420,7 +420,20 @@
       "provenance": "verified",
       "url": "https://www.databookuw.com/",
       "code_url": "https://github.com/dynamicslab/databook_python",
-      "note": "Source of the RL lecture synthesis on this page. Companion site databookuw.com."
+      "note": "Source of the RL lecture synthesis on this page. Ch. 11 (Reinforcement Learning). Companion site databookuw.com; chapter PDF at faculty.washington.edu/sbrunton/databookRL.pdf.",
+      "chapter_pdf": "https://faculty.washington.edu/sbrunton/databookRL.pdf"
+    },
+    "bruntonRLvideo": {
+      "key": "bruntonRLvideo",
+      "title": "Reinforcement Learning Series: Overview of Methods",
+      "authors": "Steven L. Brunton",
+      "venue": "YouTube (@Eigensteve)",
+      "year": 2024,
+      "type": "video",
+      "provenance": "canonical-blog",
+      "url": "https://www.youtube.com/watch?v=i7q8bISGwMQ",
+      "playlist": "https://www.youtube.com/playlist?list=PLMrJAkhIeNNQe1JXNvaFvURxGY4gE9k74",
+      "note": "The lecture this page synthesizes. Introduces the full taxonomy: dynamic programming, value/policy iteration, Monte Carlo, TD learning, Q-learning, deep RL."
     }
   }
 }

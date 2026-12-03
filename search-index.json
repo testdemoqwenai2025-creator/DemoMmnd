@@ -784,6 +784,16 @@
       "kind": "section",
       "kindLabel": "Section",
       "text": "mathematical skeleton policy value function q bellman equation fixed point discount gamma credit assignment exploration exploitation"
+    },
+    {
+      "id": "section:reinforcement-learning.html#lecture",
+      "title": "The source lecture: Overview of Methods",
+      "snippet": "Embedded Brunton RL lecture + lecture map tying chapter sections §11.1–§11.6 to this page.",
+      "page": "reinforcement-learning.html",
+      "anchor": "lecture",
+      "kind": "section",
+      "kindLabel": "Section",
+      "text": "lecture video brunton overview methods embed chapter 11 map section 11.1 11.2 11.3 11.4 11.5 11.6 model based free deep applications nonlinear control"
     }
   ]
 }

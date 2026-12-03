@@ -147,6 +147,25 @@ footer{border-top:1px solid var(--border);background:var(--secondary);padding:2r
 .footer-inner{max-width:880px;margin:0 auto;font-size:.8125rem;color:var(--muted);text-align:center}
 .footer-inner a{color:var(--primary);text-decoration:none}
 .footer-inner a:hover{text-decoration:underline}
+/* === Video embed === */
+.video-frame{margin:1.5rem 0;border:1px solid var(--border);border-radius:.75rem;overflow:hidden;background:var(--card)}
+.video-frame .vwrap{position:relative;padding-bottom:56.25%;height:0;overflow:hidden}
+.video-frame iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.video-cap{padding:.85rem 1.25rem;font-size:.8125rem;color:var(--muted);border-top:1px solid var(--border);line-height:1.55}
+.video-cap strong{color:var(--rl);font-family:Georgia,serif}
+.video-cap a{color:var(--primary);text-decoration:none}
+.video-cap a:hover{text-decoration:underline}
+/* === Lecture map (chapter section ↔ page section) === */
+.lmap{margin:1.5rem 0;border:1px solid var(--border);border-radius:.625rem;overflow:hidden;background:var(--card)}
+.lmap-row{display:grid;grid-template-columns:5.5rem 1fr auto;gap:1rem;padding:.75rem 1.1rem;border-bottom:1px solid var(--border);align-items:center;font-size:.875rem;transition:background .12s}
+.lmap-row:last-child{border-bottom:none}
+.lmap-row:hover{background:var(--secondary)}
+.lmap-row .lsec{font-family:Georgia,serif;font-weight:700;color:var(--rl);font-size:.8125rem}
+.lmap-row .ltopic{color:var(--fg)}
+.lmap-row .ltopic small{display:block;color:var(--muted);font-size:.75rem;font-weight:400;margin-top:.1rem}
+.lmap-row .lgo{color:var(--rl);text-decoration:none;font-size:.8rem;white-space:nowrap}
+.lmap-row .lgo:hover{text-decoration:underline}
+@media(max-width:640px){.lmap-row{grid-template-columns:1fr;gap:.2rem}.lmap-row .lgo{justify-self:start}}
 @media(max-width:640px){.insights-grid{grid-template-columns:1fr}.market-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -335,7 +354,7 @@ setInterval(function(){var s=document.getElementById('loopStep');var r=document.
 
 <div class="insight"><span class="num">14</span><h3>The Q-function Q(s,a)</h3><p>Q-learning evaluates the joint value of action <em>a</em> in state <em>s</em>, <strong>eliminating the need for a transition model</strong> while learning from arbitrary experience or imitation. <span class="tag">core object</span></p></div>
 
-<div class="insight"><span class="num">15</span><h3>The deep RL revolution</h3><p>In a decade, deep nets (DQN, AlphaGo, Atari) replaced tables by <strong>function approximators</strong>, scaling value/Q/policy networks and Deep MPC via autodiff and backprop. <span class="tag">the break</span></p></div>
+<div class="insight"><span class="num">15</span><h3>The deep RL revolution</h3><p>Deep nets (DQN, AlphaGo, Atari) replaced tables by <strong>function approximators</strong>. The driver is the <em>representation problem</em>: even 1972 Pong at 336&times;240 has &gt;10<sup>24,000</sup> states &mdash; tabular storage is impossible, but a network generalizes across similar states. <span class="tag">the break</span></p></div>
 
 </div>
 </section>
@@ -473,14 +492,14 @@ $$Q^{*}(s,a) = \mathbb{E}\!\left[\,r + \gamma \max_{a'} Q^{*}(s',a')\,\right]$$
 <div class="insight"><span class="num">&#932;</span><h3>Rigid model dependence</h3><p>Model-based DP demands an exact transition matrix P(s'|s,a) or ODE &xhat;=f(x,u). For real environments &mdash; traffic, markets, opponents, turbulence &mdash; the model is precisely what you don't have. The strength of model-free RL is that it does not need it.</p></div>
 </div>
 
-<p>What survived from the classical era is not the algorithm but the <strong>abstraction</strong>: agents, states, actions, rewards, &pi;, V, Q, and the Bellman/TD logic that relates them. The deep revolution kept the math and swapped the substrate &mdash; a differentiable function approximator in place of the table, autodiff in place of enumeration. <span data-cite="bertsekas1996">Bertsekas &amp; Tsitsiklis saw this coming in 1996</span>; it took twenty years of compute for it to arrive.</p>
+<p>What survived from the classical era is not the algorithm but the <strong>abstraction</strong>: agents, states, actions, rewards, &pi;, V, Q, and the Bellman/TD logic that relates them. The deep revolution kept the math and swapped the substrate &mdash; a differentiable function approximator in place of the table, autodiff in place of enumeration. <span data-cite="bertsekas1996">Bertsekas &amp; Tsitsiklis saw this coming in 1996</span>; it took twenty years of compute for it to arrive. The deeper lineage is older still: optimal control descends from variational theory &mdash; the 1696 Brachistochrone problem of Johann Bernoulli &mdash; and the Hamilton-Jacobi-Bellman equation is its modern expression. Deep RL is, in this light, a four-century-old idea finally given a substrate that can compute it.</p>
 </section>
 
 <!-- ============ SECTION 7: MARKET & VALUE CREATION ============ -->
 <section class="sec" id="market">
 <div class="sec-label">Market &amp; value creation</div>
 <h2>Where RL earns its <span class="accent">keep in 2026</span></h2>
-<p>The deep-RL revolution moved the field from a research curiosity to a deployable technology. Four markets now run on RL loops, and each one corresponds to a specific structural advantage of the framework.</p>
+<p>The deep-RL revolution moved the field from a research curiosity to a deployable technology. Six markets now run on RL loops, and each one corresponds to a specific structural advantage of the framework. The infrastructure that made this possible is shared and open: <span data-cite="ddbook2022">OpenAI Gym</span> packages hundreds of benchmark environments &mdash; 100+ Atari 2600 games, classic control (cart-pole, pendulum swing-up, double pendulum), MuJoCo physics tasks for multi-legged locomotion, and goal-based robotic manipulation &mdash; lowering the barrier to entry and making results comparable across labs. The board-game arc (checkers &rarr; backgammon &rarr; chess &rarr; Go) is the running scoreboard of the whole field's progress.</p>
 
 <div class="market-grid">
 <div class="market"><div class="micon">&#127981;</div><h3>Industrial Deep MPC</h3><p>Pair a differentiable physical model with a neural controller to handle non-linear continuous control in <strong>aerospace, chemical plants, energy grids</strong> &mdash; bypassing the HJB dimensionality wall entirely.</p><span class="mtag">control &middot; physics</span></div>
@@ -494,6 +513,35 @@ $$Q^{*}(s,a) = \mathbb{E}\!\left[\,r + \gamma \max_{a'} Q^{*}(s',a')\,\right]$$
 <div class="pullquote">
 "The interesting cases are those in which actions affect not only the immediate reward but also the next situation, and through that all subsequent rewards. These two characteristics &mdash; trial-and-error search and delayed reward &mdash; are the two most important distinguishing features of reinforcement learning."
 <cite>&mdash; Sutton &amp; Barto, on why RL is not just supervised learning with a different loss</cite>
+</div>
+</section>
+
+<!-- ============ SECTION: THE LECTURE (video + map) ============ -->
+<section class="sec" id="lecture">
+<div class="sec-label">The source lecture &middot; watch &amp; navigate</div>
+<h2>Watch the <span class="accent">overview of methods</span></h2>
+<p>This page synthesizes Steve Brunton's lecture <span data-cite="bruntonRLvideo"><em>Reinforcement Learning Series: Overview of Methods</em></span> &mdash; the map-of-the-field video from his RL playlist. The lecture introduces the full taxonomy of methods (dynamic programming, value and policy iteration, Monte Carlo, temporal-difference learning, Q-learning, and deep RL) and situates them at the intersection of control theory and machine learning. Watch it below, then use the lecture map to jump to the matching section of this synthesis.</p>
+
+<div class="video-frame">
+<div class="vwrap"><iframe src="https://www.youtube.com/embed/i7q8bISGwMQ" title="Reinforcement Learning Series: Overview of Methods — Steve Brunton" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<div class="vcap"><strong>Reinforcement Learning Series: Overview of Methods</strong> &middot; Steve Brunton (<a href="https://www.youtube.com/@Eigensteve">@Eigensteve</a>) &middot; part of the <a href="https://www.youtube.com/playlist?list=PLMrJAkhIeNNQe1JXNvaFvURxGY4gE9k74">RL playlist</a> &middot; the lecture this page is built from.</div>
+</div>
+
+<h3 style="font-family:Georgia,serif;font-size:1.25rem;margin:2rem 0 .5rem">Lecture map &mdash; chapter sections &harr; this page</h3>
+<p style="font-size:.9375rem;color:var(--muted);margin-bottom:1rem">The lecture follows Chapter 11 of <span data-cite="ddbook2022">Brunton &amp; Kutz's <em>Data-Driven Science and Engineering</em></span> (<a href="https://faculty.washington.edu/sbrunton/databookRL.pdf">chapter PDF</a>). Each row maps a chapter section to the matching part of this synthesis.</p>
+
+<div class="lmap">
+<a class="lmap-row" href="#math"><span class="lsec">&sect;11.1</span><span class="ltopic">Overview &amp; mathematical formulation<small>The agent-environment loop, MDPs, policy &pi;, value V, reward r &mdash; the four objects and the Bellman fixed point.</small></span><span class="lgo">jump &rarr;</span></a>
+<a class="lmap-row" href="#taxonomy"><span class="lsec">&sect;11.2</span><span class="ltopic">Model-based optimization &amp; control<small>Dynamic programming, policy iteration, value iteration, LQR &mdash; exact RL when you own the model.</small></span><span class="lgo">jump &rarr;</span></a>
+<a class="lmap-row" href="#code"><span class="lsec">&sect;11.3</span><span class="ltopic">Model-free RL &amp; Q-learning<small>Monte Carlo, temporal-difference learning, the Q-function, and the off-policy update &mdash; learning without a model.</small></span><span class="lgo">jump &rarr;</span></a>
+<a class="lmap-row" href="#insights"><span class="lsec">&sect;11.4</span><span class="ltopic">Deep reinforcement learning<small>Neural networks as function approximators for &pi;, V, Q &mdash; crossing the dimensionality wall (Pong alone has &gt;10<sup>24,000</sup> states).</small></span><span class="lgo">jump &rarr;</span></a>
+<a class="lmap-row" href="#market"><span class="lsec">&sect;11.5</span><span class="ltopic">Applications &amp; environments<small>OpenAI Gym, Atari, MuJoCo robotics, classic control (cart-pole, pendulum swing-up), and the board-game arc from checkers to Go.</small></span><span class="lgo">jump &rarr;</span></a>
+<a class="lmap-row" href="#scaling"><span class="lsec">&sect;11.6</span><span class="ltopic">Optimal nonlinear control<small>The Hamilton-Jacobi-Bellman PDE, generalizing LQR &mdash; the deep roots of RL in variational theory (the 1696 Brachistochrone) and the dimensionality ceiling Deep MPC breaks.</small></span><span class="lgo">jump &rarr;</span></a>
+</div>
+
+<div class="pullquote">
+"Reinforcement learning is situated at the growing intersection of control theory and machine learning&hellip; fundamentally biologically inspired, mimicking how animals learn to interact with their environment through positive and negative reward feedback from trial-and-error experience. Much of the history&hellip; has been linked to studies of animal behavior and the neurological basis of decisions, control, and learning."
+<cite>&mdash; Brunton &amp; Kutz, <em>Data-Driven Science and Engineering</em>, Ch. 11 (opening)</cite>
 </div>
 </section>
 
@@ -515,7 +563,7 @@ $$Q^{*}(s,a) = \mathbb{E}\!\left[\,r + \gamma \max_{a'} Q^{*}(s',a')\,\right]$$
 <section class="sec" id="source">
 <div class="sec-label">Source &amp; further reading</div>
 <h2>Where this <span class="accent">comes from</span></h2>
-<p>This page is a synthesis of the reinforcement-learning lecture from the second edition of <span data-cite="ddbook2022"><em>Data-Driven Science and Engineering</em> by Steven L. Brunton and J. Nathan Kutz (Cambridge University Press, 2022)</span>. The companion site and downloadable chapters live at <a href="https://www.databookuw.com/">databookuw.com</a>, with full code on the book's <a href="https://github.com/dynamicslab/databook_python">GitHub repository</a>. For the canonical treatment of every concept here, <span data-cite="suttonbarto2018">Sutton &amp; Barto's <em>Reinforcement Learning: An Introduction</em> (2nd ed., MIT Press, 2018)</span> remains the field's reference text &mdash; freely available as a PDF.</p>
+<p>This page is a synthesis of <span data-cite="bruntonRLvideo">Steve Brunton's lecture <em>Reinforcement Learning Series: Overview of Methods</em></span> and the corresponding Chapter 11 of <span data-cite="ddbook2022"><em>Data-Driven Science and Engineering</em> by Steven L. Brunton and J. Nathan Kutz (Cambridge University Press, 2022)</span> &mdash; the full chapter PDF is available at <a href="https://faculty.washington.edu/sbrunton/databookRL.pdf">faculty.washington.edu/sbrunton/databookRL.pdf</a>, the companion site at <a href="https://www.databookuw.com/">databookuw.com</a>, and the book's code on <a href="https://github.com/dynamicslab/databook_python">GitHub</a>. For the canonical treatment of every concept here, <span data-cite="suttonbarto2018">Sutton &amp; Barto's <em>Reinforcement Learning: An Introduction</em> (2nd ed., MIT Press, 2018)</span> remains the field's reference text &mdash; freely available as a PDF.</p>
 <p>The historical arc draws on <span data-cite="bellman1957">Bellman's 1957 paper</span>, <span data-cite="watkins1989">Watkins's 1989 thesis</span>, <span data-cite="mnih2015">Mnih et al.'s 2015 DQN</span>, <span data-cite="silver2016">Silver et al.'s 2016 AlphaGo</span>, and the modern actor-critic line through <span data-cite="lillicrap2016">DDPG</span>, <span data-cite="haarnoja2018">SAC</span>, and <span data-cite="ppo2017">PPO</span>. The Observatory's own deep-dive documents <span data-cite="mavromatis2024">the full curriculum</span> and <span data-cite="hydrogym2025">the HydroGym extension into fluid control</span>.</p>
 </section>
 
